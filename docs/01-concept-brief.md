@@ -9,11 +9,11 @@
 
 ## 1 · Pitch
 
-A booking site for a single independent barber, where the barber publishes working hours once and clients book real open slots without a phone call.
+A booking tool for a single independent barber who already has one, built around the thing his current tool leaves him doing by hand: telling people when their appointment stops being true.
 
 ## 2 · The problem
 
-Independent barbers run scheduling through text messages and Instagram DMs. The barber becomes the calendar. That means double bookings, forgotten appointments, and time spent negotiating slots that could have been spent cutting. Existing salon platforms solve this, but they are priced and designed for multi chair shops with front desk staff, and they ask a solo barber to configure a business he does not have.
+He is not unscheduled. He used to run bookings through Instagram DMs and now pays for SimplyBook. The tool holds appointments fine. What it does not do is handle the moment an appointment changes. He cancels often, for class or fatigue, and cancelling means messaging each affected client himself. Some do not see the message and turn up anyway. One client booked the same weekday and time a week out, misread the date on the booking page, and arrived seven days early to a slot that belonged to someone else. Every one of those is a failure after the booking exists, and each one costs him either a wasted trip for a client or an awkward conversation in the shop. Existing salon platforms are built for multi chair shops with front desk staff, and the one he actually uses still leaves him chasing people by hand. Open question for interview 03: whether he would drop a tool he already pays for. I have no evidence either way.
 
 ## 3 · Who it is for
 
@@ -21,9 +21,9 @@ The primary user is one barber operating alone, who owns the account and control
 
 ## 4 · The job it does
 
-> When a client texts asking if I can fit them in, I want to know instantly whether the time actually works, so I can say yes once instead of negotiating across six messages.
+> When something comes up and I have to cancel a day, I want everyone affected to actually know without me chasing them, so nobody shows up to a closed shop or the wrong slot.
 
-The situation clause is the part that generalises: someone asks for a piece of my time on short notice, and I have to work out on the spot whether it actually fits.
+The situation clause is the part that generalises: plans change, and I have to make sure the people who were counting on me find out.
 
 ## 5 · The core loop
 
