@@ -1,8 +1,8 @@
 # Interview 02
 
-**Date.** Sep 2026
+**Date.** Sep 16, 2026
 **Subject.** Independent barber. Primary user type, first barber side evidence collected.
-**Format.** Short question and answer, two questions.
+**Format.** In person, short question and answer, two questions.
 
 ---
 
