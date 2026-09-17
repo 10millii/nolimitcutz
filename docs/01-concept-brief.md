@@ -52,7 +52,7 @@ If that loop runs, is covered by tests, and is deployed at a live URL, the produ
 These are deliberate cuts, not omissions.
 
 - **Payments.** Card processing means a payment provider, webhook handling, and a refund path on cancellation. It is a large failure surface that demonstrates nothing the rubric asks for. Bookings are settled in the chair, as they already are.
-- **SMS and email notifications.** Same reasoning. An in app list of upcoming appointments proves the same capability without depending on a delivery provider.
+- **SMS and email notifications.** I was wrong about why I cut notifications. I assumed an in-app list was good enough, but the barber's problem is that people don't see his messages, so a page they never open is worse than a text. Building sending is still too much to take on this semester, so instead the app shows him who has and hasn't seen a cancellation, and he sends the message himself. What would change my mind is finding out clients don't check the app at all. Then I'd add an email reminder. Evidence in `docs/research/interview-02.md`.
 - **Multiple barbers and shop discovery.** A second barber makes slot generation a per barber query and adds a shop entity, a search page, and a barber selection step. It is more surface for the same core logic. The architecture will not make a second barber impossible later, but the MVP assumes one.
 - **Recurring appointments, waitlists, reviews, loyalty points, and photo galleries.** Each is a feature in its own right and none of them is required for a client to get a haircut.
 
