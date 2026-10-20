@@ -16,8 +16,8 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 | Gate | Document | Due | State |
 | --- | --- | --- | --- |
 | CP-M1 | `docs/01-concept-brief.md` | Sep 9 | Submitted |
-| CP-M2 | `docs/02-prd.md` | Sep 27 | Not started |
-| CP-M3 | `docs/03-architecture.md` | Oct 11 | Not started |
+| CP-M2 | `docs/02-prd.md` | Sep 27 | Draft v1 committed Oct 1 |
+| CP-M3 | `docs/03-architecture.md`, `docs/design/architecture-map.md`, `docs/decisions/0003` | Oct 11 | Draft v1 committed Oct 20 |
 | CP-M4 | Working app plus tests | Nov 22 | Not started |
 | CP plus DD | Final, live URL, demo | Dec 11 | Not started |
 

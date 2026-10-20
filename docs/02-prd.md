@@ -3,7 +3,7 @@
 **Product.** NOLIMITCUTZ
 **Author.** Oumar Traore
 **Status.** Draft v1, Oct 1 2026. Living document; revisions are committed, not abandoned.
-**Sources.** `docs/01-concept-brief.md`, `docs/backlog.md`, `docs/research/interview-01.md`, `docs/research/interview-02.md`, `docs/decisions/0001`, `0002`
+**Sources.** `docs/01-concept-brief.md`, `docs/backlog.md`, `docs/research/interview-01.md`, `docs/research/interview-02.md`, `docs/decisions/0001` to `0005`
 
 Items marked **[CONFIRM]** are defaults I chose because the evidence is silent. Change them if you disagree; do not leave them ambiguous.
 
@@ -42,7 +42,7 @@ There are exactly two roles: `barber` and `client`. There is one barber account,
 
 The product worked if, on Dec 11, all of these are true:
 
-1. **The loop runs end to end on the live URL.** A stranger registers, books a valid slot against the seeded barber, sees it listed, and cancels it; the time returns to the open pool. (From the concept brief's definition of done.)
+1. **The loop runs end to end on the live URL.** A stranger registers, books a valid slot against the seeded barber, and sees it listed. The barber closes that day, the stranger sees the booking as cancelled, and that day offers no times. (Adapted from the concept brief's definition of done. The original had the client cancel their own booking, which is US-07 and outside the slice. Changed Oct 20.)
 2. **One-action cancellation.** The barber cancels a day with 3 bookings in one submit, not three. All 3 show as cancelled to their clients on the next page load.
 3. **No bare times.** Zero screens show a booking time without its weekday and calendar date. Checked by a test that scans rendered booking lists.
 4. **No double booking.** A test that fires two simultaneous confirmations for one slot results in exactly one booking and one refusal.
@@ -100,9 +100,9 @@ The backlog says what should happen. These rules say how, so a literal reader ca
 
 1. **Two different time mechanisms, never merged.**
    - *Fit-to-close (US-03, Must):* a start time is offered only if start + service duration ≤ end of that day's working window. 45-minute fade, 6pm close: 5:00pm offered, 5:30pm not.
-   - *Between-appointment buffer (US-09, Should):* a gap of N minutes after each booking before the next may start. Default N = 0. Until US-09 is built, no buffer exists anywhere in the code.
+   - *Between-appointment buffer (US-09, Should):* a gap of N minutes after each booking before the next may start. Default N = 0. The slot function takes the buffer as a parameter from the start, but it is fixed at 0, with no setting or UI, until US-09 is built (ADR 0005).
 2. **Cancelled bookings are kept, not deleted.** A booking has a status of `active` or `cancelled`, plus `cancelled_at` and `cancelled_by` (`barber` or `client`). Cancelled bookings never block a slot.
-3. **Blocking a day.** Marking a day unavailable (a) creates an unavailability record for that date, (b) sets every `active` booking on that date to `cancelled` with `cancelled_by = barber`, in one database transaction. If either part fails, neither happens.
+3. **Blocking a day.** Marking a day unavailable (a) sets every `active` booking on that date to `cancelled` with `cancelled_by = barber`, (b) creates an unavailability record spanning that date, in one database transaction. The record is covered by the same exclusion constraint as bookings, so a booking can't land on a closed day (ADR 0004). If either part fails, neither happens.
 4. **Past days cannot be blocked.** Attempting it is refused with a message. **[CONFIRM]**
 5. **"Seen" (US-06) is defined precisely.** A client has *seen* a cancellation when they load their appointments page at a time later than `cancelled_at`. Not "read", not "acknowledged". The barber UI says "opened the app", not "read your message".
 6. **Dates are always shown as weekday + full date.** Example: "Thursday, October 8, 2026". Never "10/8" or a bare time. Confirmation additionally shows days away, counted in whole calendar days in the shop's timezone ("in 2 days", "tomorrow", "today").
@@ -110,6 +110,12 @@ The backlog says what should happen. These rules say how, so a literal reader ca
 8. **Authorization.** A client can see and cancel only their own bookings. Only the barber role can set hours, services, and block days. Any other attempt is refused and changes nothing.
 9. **Booking conflicts** are decided by the database exclusion constraint (ADR 0002). On conflict the user sees which time was taken and is returned to a refreshed list.
 10. **Empty states are required, not optional.** Every list (appointments, times, services, cancellations) shows a plain-language message when empty.
+11. **Booking horizon.** Clients can book up to 4 weeks ahead, counted in shop-local days. **[CONFIRM]**
+12. **Minimum notice.** Any start time later than now can be booked. No lead time. **[CONFIRM]**
+13. **Slot step.** Candidate start times fall every 15 minutes from the opening of the working window. **[CONFIRM]**
+14. **One working window per day.** No split shifts or lunch break in the MVP. **[CONFIRM]**
+
+Items 11–14 were added Oct 20, found while drafting the architecture (`docs/03-architecture.md` §8).
 
 ## 9 · Non-functional requirements
 
