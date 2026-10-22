@@ -33,4 +33,15 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 
 ## How to run it
 
-Nothing to run yet. This section gets filled in when `src/` arrives in Week 9.
+Needs Python 3.13 and PostgreSQL 17 (`brew install python@3.13 postgresql@17`, then `brew services start postgresql@17`). Tests run against real Postgres, never SQLite, because the double-booking guard is a Postgres constraint.
+
+```
+createdb nolimitcutz
+python3.13 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python src/manage.py migrate
+.venv/bin/pytest
+.venv/bin/python src/manage.py runserver
+```
+
+Database settings come from the standard `PG*` environment variables and default to a local database named `nolimitcutz`.
