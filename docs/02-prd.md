@@ -106,14 +106,14 @@ The backlog says what should happen. These rules say how, so a literal reader ca
 4. **Past days cannot be blocked.** Attempting it is refused with a message. **[CONFIRM]**
 5. **"Seen" (US-06) is defined precisely.** A client has *seen* a cancellation when they load their appointments page at a time later than `cancelled_at`. Not "read", not "acknowledged". The barber UI says "opened the app", not "read your message".
 6. **Dates are always shown as weekday + full date.** Example: "Thursday, October 8, 2026". Never "10/8" or a bare time. Confirmation additionally shows days away, counted in whole calendar days in the shop's timezone ("in 2 days", "tomorrow", "today").
-7. **Timezone.** All timestamps stored in UTC. Display and day boundaries use one shop timezone, stored as a single setting. **[CONFIRM the zone with the barber.]**
+7. **Timezone.** All timestamps stored in UTC. Display and day boundaries use one shop timezone, stored as a single setting: US Eastern, `America/New_York`. Confirmed with the barber, Oct 22.
 8. **Authorization.** A client can see and cancel only their own bookings. Only the barber role can set hours, services, and block days. Any other attempt is refused and changes nothing.
 9. **Booking conflicts** are decided by the database exclusion constraint (ADR 0002). On conflict the user sees which time was taken and is returned to a refreshed list.
 10. **Empty states are required, not optional.** Every list (appointments, times, services, cancellations) shows a plain-language message when empty.
-11. **Booking horizon.** Clients can book up to 4 weeks ahead, counted in shop-local days. **[CONFIRM]**
+11. **Booking horizon.** Clients can book up to one calendar month ahead, counted in shop-local days (on Oct 22, the last bookable day is Nov 22). Confirmed with the barber, Oct 22: "a month in advance".
 12. **Minimum notice.** Any start time later than now can be booked. No lead time. **[CONFIRM]**
 13. **Slot step.** Candidate start times fall every 15 minutes from the opening of the working window. **[CONFIRM]**
-14. **One working window per day.** No split shifts or lunch break in the MVP. **[CONFIRM]**
+14. **One working window per day.** No split shifts or lunch break. Confirmed with the barber, Oct 22: he doesn't take one.
 
 Items 11–14 were added Oct 20, found while drafting the architecture (`docs/03-architecture.md` §8).
 

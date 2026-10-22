@@ -48,7 +48,7 @@ All `DateTimeField`s are UTC (`USE_TZ = True`). Converting to and from shop time
 | `Service` | `name`, `duration_minutes`, `price` (decimal, shown only, never charged), `is_active` | Turned off rather than deleted, so old bookings keep their service. |
 | `Booking` | `kind` (`appointment` \| `closure`), `client` FK, `service` FK, `starts_at`, `ends_at`, `status` (`active` \| `cancelled`), `cancelled_at`, `cancelled_by` (`barber` \| `client`), `created_at` | One table for all reserved time (ADR 0004). `client` and `service` are required for appointments and empty for closures, enforced by a check constraint. A closure spans the whole shop-local day in UTC (23 or 25 hours on DST days). `ends_at` is stored, not computed, so editing a service's duration later doesn't change existing bookings. |
 
-Shop timezone: a single Django setting, `SHOP_TIMEZONE`, with no UI. **[CONFIRM the zone with the barber, PRD §8.7.]** Trade-off: changing it means a redeploy, which is fine for one shop that won't move.
+Shop timezone: a single Django setting, `SHOP_TIMEZONE = "America/New_York"`, with no UI (PRD §8.7, confirmed with the barber). Trade-off: changing it means a redeploy, which is fine for one shop that won't move.
 
 Every query that means "appointments" filters `kind = 'appointment'`. That is the ongoing cost of ADR 0004. A model manager (`Booking.appointments`) keeps the filter in one place.
 
@@ -81,14 +81,14 @@ A start `s` is returned if `s >= not_before`, `[s, s + duration)` sits fully ins
 - **Buffer.** In the signature from day one, per CLAUDE.md and ADR 0005. Callers pass 0 until US-09. When US-09 makes it non-zero, the exclusion constraint has to account for it too, or the generator and the database will disagree about what counts as overlap. ADR 0005 records that obligation.
 - **DST.** The function works only in UTC, so it never sees a 23 or 25 hour day. The adapter does: Nov 1 2026, 10am to 6pm local becomes a different UTC offset than Oct 31. Both are tested.
 - **Closures.** No special case. A closure is a busy interval covering the whole day, so nothing fits.
-- **Horizon.** The day picker offers today to 4 weeks ahead (PRD §8.11). `not_before` is now (PRD §8.12).
+- **Horizon.** The day picker offers today to one calendar month ahead (PRD §8.11). `not_before` is now (PRD §8.12).
 
 ## 5 · Trace: US-03, a client books a slot
 
 The hop-by-hop walk from the Lab 4 exercise, re-run against this design.
 
 1. **Browser → Django.** The client opens `GET /book/`. Session middleware loads the user, and a role check refuses anyone who isn't a client.
-2. **Django → Postgres → template.** The view reads active services and whether any `WeeklyHours` exist. If there are no hours, it renders the "no times are published" empty state (US-05 negative). If there are, it renders a service picker and a day picker covering the next 4 weeks.
+2. **Django → Postgres → template.** The view reads active services and whether any `WeeklyHours` exist. If there are no hours, it renders the "no times are published" empty state (US-05 negative). If there are, it renders a service picker and a day picker covering the next month.
 3. **Browser → Django (HTMX).** Picking a service or day fires `hx-get /book/times/?service=3&date=2026-10-22`.
 4. **Django → Postgres.** The view loads the service, that weekday's `WeeklyHours`, and every active `Booking` row (appointments and closures) that overlaps the date's UTC span.
 5. **Adapter → slot generator.** The local window becomes UTC instants, and `candidate_starts(...)` returns a list of UTC datetimes. No database access happens inside the generator.
@@ -131,9 +131,9 @@ Requirements: managed Postgres with GiST exclusion constraints (any real Postgre
 
 All four are now in the PRD.
 
-1. **Booking horizon.** PRD §8.11, 4 weeks **[CONFIRM]**.
+1. **Booking horizon.** PRD §8.11, one calendar month. Confirmed with the barber.
 2. **Minimum notice.** PRD §8.12, none **[CONFIRM]**.
-3. **Slot step and one window per day.** PRD §8.13, §8.14 **[CONFIRM]**.
+3. **Slot step and one window per day.** PRD §8.13 (15 minutes, **[CONFIRM]**) and §8.14 (one window, confirmed with the barber).
 4. **Success measure 1 vs the slice.** Measure 1 used to need client self-cancel (US-07, outside the slice). It now ends with the barber closing the day instead, which matches the slice demo.
 
 ## 9 · Dependencies
