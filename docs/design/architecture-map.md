@@ -39,7 +39,7 @@ Every box names the requirement it serves. The arrows follow the US-03 booking t
  └──────────────────────┼──────────────────────┼───────────────────┘
                  2,4,10 │ SQL                  │ SQL
  ┌──────────────────────▼──────────────────────▼───────────────────┐
- │ POSTGRESQL  (managed, host = open decision D2)                  │  NFR integrity
+ │ POSTGRESQL  (Heroku Postgres, ADR 0006)                         │  NFR integrity
  │  User · WeeklyHours · Service · Booking (appointment|closure)   │
  │  Booking: EXCLUDE gist tstzrange(starts_at, ends_at) WITH &&    │  ADR 0002, SM4
  │           WHERE status = 'active'                               │

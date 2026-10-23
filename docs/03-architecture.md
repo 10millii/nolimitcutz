@@ -2,7 +2,7 @@
 
 **Gate.** CP-M3, due Sun Oct 11
 **Status.** Draft v1, Oct 20 2026. Living document; a changed decision gets a new record in `docs/decisions/`, never a silent edit.
-**Inputs.** `docs/02-prd.md`, `docs/backlog.md`, `docs/decisions/0001` to `0005`
+**Inputs.** `docs/02-prd.md`, `docs/backlog.md`, `docs/decisions/0001` to `0006`
 **Map.** `docs/design/architecture-map.md`
 
 Scope is the MVP slice only: US-05, US-03, US-04, US-01, US-02. Nothing from the Should, Could or Won't columns is on the map.
@@ -30,7 +30,7 @@ The rule: a box that can't name its requirement doesn't go on the map.
 | Close-day service | One function, one transaction: cancel the day's appointments, insert a closure row the constraint covers | US-01; PRD §8.3; ADR 0004 |
 | `booking_date` filter | The only way a template may print a booking time. Weekday, full date, time, "in N days" | US-04; PRD §8.6; success measure 3 |
 | PostgreSQL | Tables in §3, exclusion constraint on bookings | NFR integrity; ADR 0002; success measure 4 |
-| Host | One web process plus managed Postgres | NFR deployment, live URL by Dec 11 |
+| Host | Heroku: one web process plus Heroku Postgres (ADR 0006) | NFR deployment, live URL by Dec 11 |
 | pytest suite | Slot unit tests, DST test, two concurrency tests, bare-times scan | NFR testing; success measures 3–5 |
 
 ### Deliberately not on the map
@@ -123,9 +123,9 @@ US-02 then needs nothing new. The client's appointments page reads their appoint
 
 Closures are rows in `Booking`, covered by the exclusion constraint. The rejected options were an advisory lock per date (correct only if every write path remembers to take it, which is application-level discipline) and accepting the race (the failure is the exact one the product exists to prevent).
 
-### D2 · Host **[DECIDE by Week 9]**
+### D2 · Host: **decided, ADR 0006**
 
-Requirements: managed Postgres with GiST exclusion constraints (any real Postgres supports these, while SQLite-only and serverless key-value hosts don't), deploys from git, runs one long-lived Python process, and stays affordable through Dec 11. Watch for free database tiers that expire partway through a semester. Choose before the first deploy and record it as ADR 0006.
+Heroku, paid for by the GitHub Student Pack credit. One web process (gunicorn) plus the smallest Heroku Postgres plan, with migrations run in the release phase. Railway (costs money, no ceiling by default) and Render's free tier (its Postgres expires after 30 days) were rejected. The cost: the cheapest app tier sleeps when idle, so the first visit after a quiet spell is slow.
 
 ## 8 · Gaps this design found in the PRD
 
@@ -150,7 +150,7 @@ Per CLAUDE.md, each one says what it is for and what it replaces.
 | gunicorn | Production web server | `runserver`, which isn't for production |
 | WhiteNoise | Serving CSS and htmx from the app process | A separate static host or CDN |
 
-The host (D2) may add one more, such as a database URL parser.
+Heroku's `DATABASE_URL` is parsed with the standard library (`urllib.parse`) rather than adding `dj-database-url`.
 
 ## 10 · Testing strategy
 

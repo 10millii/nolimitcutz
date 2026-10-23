@@ -2,6 +2,11 @@
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
+from pathlib import Path
+
+# The Django project lives in src/. manage.py sits at the repo root so Heroku's
+# Python buildpack finds it and runs collectstatic on deploy.
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
 
 
 def main():

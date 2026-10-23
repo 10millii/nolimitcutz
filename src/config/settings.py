@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -77,14 +79,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Postgres only, never SQLite: the double-booking guard is an exclusion
 # constraint, which SQLite cannot express (ADR 0002).
+# Heroku sets DATABASE_URL. Locally, the standard PG* variables apply, defaulting
+# to a database named nolimitcutz on the local socket.
+_db_url = urlparse(os.environ.get('DATABASE_URL', ''))
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ.get('PGDATABASE', 'nolimitcutz'),
-        'USER': os.environ.get('PGUSER', ''),
-        'PASSWORD': os.environ.get('PGPASSWORD', ''),
-        'HOST': os.environ.get('PGHOST', ''),
-        'PORT': os.environ.get('PGPORT', ''),
+        'NAME': _db_url.path.lstrip('/') or os.environ.get('PGDATABASE', 'nolimitcutz'),
+        'USER': unquote(_db_url.username or '') or os.environ.get('PGUSER', ''),
+        'PASSWORD': unquote(_db_url.password or '') or os.environ.get('PGPASSWORD', ''),
+        'HOST': _db_url.hostname or os.environ.get('PGHOST', ''),
+        'PORT': str(_db_url.port or '') or os.environ.get('PGPORT', ''),
+        'CONN_MAX_AGE': 60,
+        'OPTIONS': {'sslmode': 'require'} if _db_url.hostname else {},
     }
 }
 
@@ -129,6 +136,23 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR.parent / 'staticfiles'
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
+
+# Production hardening, on whenever DEBUG is off. Heroku terminates HTTPS at its
+# router and forwards plain HTTP, so trust its forwarded-protocol header.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
+CSRF_TRUSTED_ORIGINS = [
+    f'https://{host}' for host in ALLOWED_HOSTS if host not in ('localhost', '127.0.0.1')
+]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

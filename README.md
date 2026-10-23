@@ -39,9 +39,9 @@ Needs Python 3.13 and PostgreSQL 17 (`brew install python@3.13 postgresql@17`, t
 createdb nolimitcutz
 python3.13 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python src/manage.py migrate
+.venv/bin/python manage.py migrate
 .venv/bin/pytest
-.venv/bin/python src/manage.py runserver
+.venv/bin/python manage.py runserver
 ```
 
-Database settings come from the standard `PG*` environment variables and default to a local database named `nolimitcutz`.
+Database settings come from the standard `PG*` environment variables and default to a local database named `nolimitcutz`. On Heroku they come from `DATABASE_URL` instead (ADR 0006).
