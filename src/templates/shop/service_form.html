@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{% if form.errors %}
+<div class="notice alarm" role="alert"><strong>The service wasn't {{ verb }}.</strong><p>Fix the fields marked below.</p></div>
+{% endif %}
+<form method="post">
+{% csrf_token %}
+{% include '_field.html' with field=form.name %}
+<div{% if form.duration_minutes.errors %} class="has-error"{% endif %}><label for="{{ form.duration_minutes.id_for_label }}">Length</label>
+<div class="inline">{{ form.duration_minutes }} <span>minutes</span></div>
+{% for error in form.duration_minutes.errors %}<p class="err">{{ error }}</p>{% endfor %}</div>
+<div{% if form.price.errors %} class="has-error"{% endif %}><label for="{{ form.price.id_for_label }}">Price</label>
+<div class="inline"><span>$</span>{{ form.price }}</div>
+{% for error in form.price.errors %}<p class="err">{{ error }}</p>{% endfor %}
+<p class="hint">Shown to clients. Paid in the chair.</p></div>
+<div class="btns"><button class="btn" type="submit">{{ button }}</button><a class="textlink" href="{% url 'services' %}">Back to services</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+/* Additions to the prototype stylesheet (styles.css, copied unchanged from
+   docs/design/prototype). Only what the real app needs and the prototype lacked. */
+
+/* Sign out is a POST form, styled to sit in the nav like a link. */
+.bar nav form { margin: 0; }
+.bar nav button {
+  padding: 0 0 2px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* A per-day error on the hours list spans the whole row. */
+.hours li .err { grid-column: 1 / -1; }
+
+/* Remove is a POST form inside a row's actions. */
+.rows .acts form { display: inline; margin: 0; }
+.rows .acts button {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

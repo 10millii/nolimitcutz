@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}NOLIMITCUTZ{% endblock %} | NOLIMITCUTZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<header class="bar">
+<a class="wordmark" href="/">NOLIMITCUTZ</a>
+{% if user.is_authenticated %}
+<nav aria-label="Main"><ul>
+{% if user.is_barber %}
+<li><a href="{% url 'hours' %}"{% if request.resolver_match.url_name == 'hours' %} aria-current="page"{% endif %}>Hours</a></li>
+<li><a href="{% url 'services' %}"{% if request.resolver_match.url_name|slice:':7' == 'service' %} aria-current="page"{% endif %}>Services</a></li>
+{% else %}
+<li><a href="{% url 'book' %}"{% if request.resolver_match.url_name == 'book' %} aria-current="page"{% endif %}>Book</a></li>
+{% endif %}
+<li><form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button type="submit">Sign out</button></form></li>
+</ul></nav>
+{% endif %}
+</header>
+<main>
+{% for message in messages %}
+<div class="notice" role="status"><strong>{{ message }}</strong></div>
+{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

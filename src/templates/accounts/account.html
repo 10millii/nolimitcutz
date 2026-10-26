@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+{% if sign_in.non_field_errors %}
+<div class="notice alarm" role="alert"><strong>{{ sign_in.non_field_errors.0 }}</strong><p>Check both and try again.</p></div>
+{% endif %}
+<form method="post">
+{% csrf_token %}
+{% include '_field.html' with field=sign_in.email %}
+{% include '_field.html' with field=sign_in.password %}
+<div class="btns"><button class="btn" type="submit" name="sign_in">Sign in</button></div>
+</form>
+
+<h2>New here? Create an account</h2>
+<p class="lede">You need one to book. It holds your appointments and nothing else.</p>
+{% if sign_up.errors %}
+<div class="notice alarm" role="alert"><strong>Your account wasn't created.</strong><p>Fix the fields marked below.</p></div>
+{% endif %}
+<form method="post">
+{% csrf_token %}
+{% include '_field.html' with field=sign_up.name %}
+{% include '_field.html' with field=sign_up.email %}
+{% include '_field.html' with field=sign_up.password %}
+<div class="btns"><button class="btn quiet" type="submit" name="sign_up">Create account</button></div>
+</form>
+{% endblock %}

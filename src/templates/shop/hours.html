@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Hours{% endblock %}
+{% block content %}
+<h1>Hours</h1>
+{% if form.errors %}
+<div class="notice alarm" role="alert"><strong>Your hours weren't saved.</strong><p>Fix the days marked below. Nothing changed for clients.</p></div>
+{% elif not has_hours %}
+<div class="notice"><strong>You haven't published any hours.</strong><p>Clients can't book until you do. Tick the days you work and set the times.</p></div>
+{% endif %}
+<form method="post">
+{% csrf_token %}
+<h2>Weekly hours</h2>
+<ul class="hours">
+{% for day in form.days %}
+<li{% if day.errors %} class="has-error"{% endif %}>
+<label>{{ day.open }} {{ day.name }}</label>
+{{ day.opens }}{{ day.closes }}
+{% for error in day.errors %}<p class="err">{{ error }}</p>{% endfor %}
+</li>
+{% endfor %}
+</ul>
+<p class="hint">An unticked day is closed. Times are shop time (Eastern).</p>
+<div class="btns"><button class="btn" type="submit">Save hours</button></div>
+</form>
+{% endblock %}

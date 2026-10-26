@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<h1>Services</h1>
+{% if services %}
+<p class="lede">The length of each service decides which start times clients see.</p>
+<ul class="rows">
+{% for service in services %}
+<li><span class="grow"><span class="name">{{ service.name }}</span><br><span class="meta">{{ service.duration_minutes }} min, {{ service.price|money }}</span></span>
+<span class="acts"><a href="{% url 'service_edit' service.pk %}">Edit</a>
+<form method="post" action="{% url 'service_remove' service.pk %}">{% csrf_token %}<button type="submit">Remove</button></form></span></li>
+{% endfor %}
+</ul>
+<div class="btns"><a class="btn" href="{% url 'service_add' %}">Add a service</a></div>
+{% else %}
+<div class="empty"><p>No services yet. Clients can't book until you add at least one.</p>
+<a class="btn" href="{% url 'service_add' %}">Add a service</a></div>
+{% endif %}
+{% endblock %}

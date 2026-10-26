@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Book a time{% endblock %}
+{% block content %}
+<h1>Book a time</h1>
+{% if not hours %}
+<div class="empty"><p><strong>No times are published yet.</strong></p>
+<p>The barber hasn't set working hours, so there's nothing to book. Check back later.</p></div>
+{% elif not services %}
+<div class="empty"><p><strong>No services are offered yet.</strong></p>
+<p>The barber hasn't added any services, so there's nothing to book. Check back later.</p></div>
+{% else %}
+<h2>Services</h2>
+<ul class="rows">
+{% for service in services %}
+<li><span class="grow"><span class="name">{{ service.name }}</span><br><span class="meta">{{ service.duration_minutes }} min, {{ service.price|money }}</span></span></li>
+{% endfor %}
+</ul>
+<h2>Open</h2>
+<ul class="rows">
+{% for day in hours %}
+<li><span class="grow"><span class="name">{{ day.get_weekday_display }}</span><br><span class="meta">{{ day.opens_at|clock }} to {{ day.closes_at|clock }}</span></span></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

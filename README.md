@@ -40,6 +40,7 @@ createdb nolimitcutz
 python3.13 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python manage.py migrate
+.venv/bin/python manage.py create_barber --email you@example.com --name "Your name"
 .venv/bin/pytest
 .venv/bin/python manage.py runserver
 ```
