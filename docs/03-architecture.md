@@ -76,7 +76,7 @@ def candidate_starts(
 ) -> list[datetime]:                            # UTC start times
 ```
 
-A start `s` is returned if `s >= not_before`, `[s, s + duration)` sits fully inside one window (fit-to-close, PRD §8.1), and `[s, s + duration)` overlaps no busy interval once each busy interval is extended by `buffer` at its end.
+A start `s` is returned if `s >= not_before`, `[s, s + duration)` sits fully inside one window (fit-to-close, PRD §8.1), and `[s, s + duration + buffer)` overlaps no busy interval once each busy interval is extended by `buffer` at its end. The new booking carries its own trailing buffer too, so a gap is kept after every appointment, before and after the new one (PRD §8.1). Found while writing the US-09 example as a test, Oct 26.
 
 - **Buffer.** In the signature from day one, per CLAUDE.md and ADR 0005. Callers pass 0 until US-09. When US-09 makes it non-zero, the exclusion constraint has to account for it too, or the generator and the database will disagree about what counts as overlap. ADR 0005 records that obligation.
 - **DST.** The function works only in UTC, so it never sees a 23 or 25 hour day. The adapter does: Nov 1 2026, 10am to 6pm local becomes a different UTC offset than Oct 31. Both are tested.
@@ -98,7 +98,7 @@ The hop-by-hop walk from the Lab 4 exercise, re-run against this design.
 9. **Django re-validates.** The view re-runs the generator and refuses a start that isn't a valid candidate: outside hours, past the horizon, in the past, or tampered with. This check is for *validity*. It is not relied on for *overlap*.
 10. **Django → Postgres.** Inside `transaction.atomic()` the view runs `INSERT` into `booking` (`kind = appointment`), and Postgres evaluates the exclusion constraint against both appointments and closures.
 11. **Success.** Commit, then redirect (post, redirect, get) to the confirmation page. A refresh can't double-submit.
-12. **Conflict.** Postgres raises SQLSTATE `23P01`, which Django surfaces as `IntegrityError`. The view rolls back and re-renders the times for that day, naming what happened: "2:00pm on Thursday, October 22 was just taken", or "Thursday, October 22 was just closed" if the conflicting row is a closure (US-03 negative).
+12. **Conflict.** Postgres raises SQLSTATE `23P01`, which Django surfaces as `IntegrityError`. When two conflicting inserts run at the same instant, Postgres can instead abort one with a deadlock (`40P01`), because each is waiting on the other's uncommitted row. Integrity still holds. The aborted insert retries once, and by then the winner has committed, so the retry gets `23P01`. The race test hit this path in roughly 1 run in 4. Found Oct 26. The view rolls back and re-renders the times for that day, naming what happened: "2:00pm on Thursday, October 22 was just taken", or "Thursday, October 22 was just closed" if the conflicting row is a closure (US-03 negative).
 
 ### The hole this trace found, and the fix
 
@@ -156,7 +156,7 @@ Heroku's `DATABASE_URL` is parsed with the standard library (`urllib.parse`) rat
 
 - **Slot generator.** Plain unit tests with no database: the fade-at-5:30 case, adjacent bookings, a closure covering the day, `not_before`, and a non-zero buffer so the parameter is exercised before US-09 depends on it.
 - **Adapter.** Nov 1 2026 against Oct 31, in `SHOP_TIMEZONE`.
-- **Double booking (success measure 4).** Two threads with separate connections confirm the same slot. This needs `@pytest.mark.django_db(transaction=True)`, because the default wraps each test in one transaction and would hide the race. Expect exactly one row and one `IntegrityError`.
+- **Double booking (success measure 4).** Two threads with separate connections confirm the same slot. This needs `@pytest.mark.django_db(transaction=True)`, because the default wraps each test in one transaction and would hide the race. The test holds both threads right after their validity check, so both have seen the slot as free before either inserts. Expect exactly one row and one refusal, whichever of `23P01` or `40P01` Postgres raises.
 - **Close-day race (ADR 0004).** One thread books while another closes the same day. Expect no active appointment on the closed day either way.
 - **No bare times (success measure 3).** Render every booking list and fail on any time not preceded by a weekday and full date.
 - Tests run against real Postgres, never SQLite, because the constraint is the thing under test.

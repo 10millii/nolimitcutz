@@ -1,5 +1,8 @@
+from datetime import UTC, datetime
+
 import pytest
 from django.test import Client
+from django.utils import timezone
 
 from accounts.models import User
 
@@ -34,3 +37,13 @@ def as_client(client_user):
     browser = Client()
     browser.force_login(client_user)
     return browser
+
+
+# Tuesday, October 20, 2026, 8:00am Eastern. Booking tests run against this clock.
+FROZEN_NOW = datetime(2026, 10, 20, 12, 0, tzinfo=UTC)
+
+
+@pytest.fixture
+def frozen_now(monkeypatch):
+    monkeypatch.setattr(timezone, 'now', lambda: FROZEN_NOW)
+    return FROZEN_NOW

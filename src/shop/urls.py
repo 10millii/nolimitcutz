@@ -9,4 +9,6 @@ urlpatterns = [
     path('barber/services/<int:pk>/edit/', views.service_edit, name='service_edit'),
     path('barber/services/<int:pk>/remove/', views.service_remove, name='service_remove'),
     path('book/', views.book, name='book'),
+    path('book/confirm/', views.confirm, name='confirm'),
+    path('book/<int:pk>/booked/', views.booked, name='booked'),
 ]

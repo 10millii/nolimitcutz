@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Booked{% endblock %}
+{% block content %}
+<h1>Booked</h1>
+<div class="plate"><span class="wd">{{ booking.starts_at|weekday }}</span><span class="date">{{ booking.starts_at|month_day_year }}</span><span class="time">{{ booking.starts_at|clock }} to {{ booking.ends_at|clock }}, {{ booking.service.name|lower }}</span></div>
+<p>You're booked for {{ booking.starts_at|booking_date }}. If the barber has to close that day, it will show as cancelled in the app.</p>
+<div class="btns"><a class="btn quiet" href="{% url 'book' %}">Book another time</a></div>
+{% endblock %}

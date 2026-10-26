@@ -1,26 +1,67 @@
 {% extends 'base.html' %}
-{% load shop_tags %}
-{% block title %}Book a time{% endblock %}
+{% load shop_tags static %}
+{% block title %}{{ heading }}{% endblock %}
 {% block content %}
-<h1>Book a time</h1>
-{% if not hours %}
+<h1>{{ heading }}</h1>
+{% if notice %}
+<div class="notice alarm" role="alert"><strong>{{ notice.0 }}</strong><p>{{ notice.1 }}</p></div>
+{% endif %}
+{% if not has_hours %}
 <div class="empty"><p><strong>No times are published yet.</strong></p>
 <p>The barber hasn't set working hours, so there's nothing to book. Check back later.</p></div>
 {% elif not services %}
 <div class="empty"><p><strong>No services are offered yet.</strong></p>
 <p>The barber hasn't added any services, so there's nothing to book. Check back later.</p></div>
 {% else %}
-<h2>Services</h2>
-<ul class="rows">
-{% for service in services %}
-<li><span class="grow"><span class="name">{{ service.name }}</span><br><span class="meta">{{ service.duration_minutes }} min, {{ service.price|money }}</span></span></li>
+{# Plain links that work without JavaScript. htmx swaps only #picker in place. #}
+<div id="picker" hx-boost="true" hx-target="#picker" hx-select="#picker" hx-swap="outerHTML show:none">
+<h2>Service</h2>
+<ul class="choices">
+{% for s in services %}
+<li><a href="?service={{ s.pk }}&date={{ day|iso_date }}"{% if s == service %} aria-current="true"{% endif %}><span class="name">{{ s.name }}</span><span class="meta">{{ s.duration_minutes }} min, {{ s.price|money }}</span></a></li>
 {% endfor %}
 </ul>
-<h2>Open</h2>
-<ul class="rows">
-{% for day in hours %}
-<li><span class="grow"><span class="name">{{ day.get_weekday_display }}</span><br><span class="meta">{{ day.opens_at|clock }} to {{ day.closes_at|clock }}</span></span></li>
+
+<h2>Day</h2>
+<div class="week">
+<span class="small">{% if week_first %}{{ week_first|month_day_year }} to {{ week_last|month_day_year }}{% else %}Not open this week{% endif %}</span>
+<span>{% if prev_week %}<a class="textlink small" href="?service={{ service.pk }}&date={{ prev_week|iso_date }}">Previous week</a>{% endif %}
+{% if next_week %}<a class="textlink small" href="?service={{ service.pk }}&date={{ next_week|iso_date }}">Next week</a>{% endif %}</span>
+</div>
+<ul class="days">
+{% for d in days %}
+<li><a href="?service={{ service.pk }}&date={{ d.date|iso_date }}"{% if d.closed %} class="closed"{% endif %}{% if d.current %} aria-current="date"{% endif %} aria-label="{{ d.date|full_date }}{% if d.closed %}, closed{% endif %}"><span class="d-wd">{{ d.date|date:'D' }}</span><span class="d-n">{{ d.date.day }}</span><span class="d-m">{% if d.closed %}Closed{% else %}{{ d.date|date:'M' }}{% endif %}</span></a></li>
 {% endfor %}
 </ul>
+
+<h2>{{ day|full_date }}</h2>
+{% if state == 'open' %}
+<p class="small">Open times for a {{ service.duration_minutes }} minute {{ service.name|lower }}.</p>
+<ul class="slots" hx-boost="false">
+{% for t in times %}
+<li><a href="{% url 'confirm' %}?service={{ service.pk }}&start={{ t.isoformat|urlencode }}"><span class="t">{{ t|clock }}</span><span class="d">{{ t|full_date }}, until {{ t|add_minutes:service.duration_minutes|clock }}</span></a></li>
+{% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+{% if state == 'closed' %}<p>The shop is closed on {{ day|full_date }}, so there are no times that day.</p>
+{% elif state == 'not_open' %}<p>The shop isn't open on {{ day|weekday }}s.</p>
+{% else %}<p>Nothing is open on {{ day|full_date }} for a {{ service.duration_minutes }} minute {{ service.name|lower }}. Every time that fits is taken or has passed.</p>{% endif %}
+{% if next_open_day %}<a class="btn quiet" href="?service={{ service.pk }}&date={{ next_open_day|iso_date }}">See {{ next_open_day|weekday }}, {{ next_open_day|date:'F j' }}</a>
+{% else %}<p class="small">You can book up to {{ last_day|full_date }}. Nothing else is open before then.</p>{% endif %}
+</div>
+{% endif %}
+</div>
+<div id="picker-error" class="notice alarm" role="alert" hidden><strong>Times for this day didn't load.</strong>
+<p>Reload the page to try again. If it keeps happening, pick another day.</p></div>
+<script src="{% static 'js/htmx.min.js' %}"></script>
+<script>
+  // Error state for the in-place swap (every screen needs one): htmx skips the swap
+  // on a server error or a dropped connection, so say so instead of doing nothing.
+  ['htmx:responseError', 'htmx:sendError'].forEach(function (name) {
+    document.body.addEventListener(name, function () { document.getElementById('picker-error').hidden = false; });
+  });
+  document.body.addEventListener('htmx:beforeRequest', function () { document.getElementById('picker-error').hidden = true; });
+</script>
 {% endif %}
 {% endblock %}

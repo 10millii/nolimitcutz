@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Check and book{% endblock %}
+{% block content %}
+<h1>Check and book</h1>
+<div class="plate"><span class="wd">{{ starts_at|weekday }}</span><span class="date">{{ starts_at|month_day_year }}</span><span class="time">{{ starts_at|clock }} to {{ ends_at|clock }}</span></div>
+<ul class="rows">
+<li><span class="name">{{ service.name }}</span><span class="meta">{{ service.duration_minutes }} min</span></li>
+<li><span class="name">Price</span><span class="meta">{{ service.price|money }}, paid in the chair</span></li>
+</ul>
+<form method="post" class="btns">
+{% csrf_token %}
+<input type="hidden" name="service" value="{{ service.pk }}">
+<input type="hidden" name="start" value="{{ start_param }}">
+<button class="btn full" type="submit">Book {{ starts_at|weekday }} at {{ starts_at|clock }}</button>
+</form>
+<p style="margin-top:1rem"><a class="textlink" href="{% url 'book' %}?service={{ service.pk }}&date={{ starts_at|shop_date|iso_date }}">Pick a different time</a></p>
+{% endblock %}

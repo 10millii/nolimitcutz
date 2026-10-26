@@ -1,3 +1,5 @@
+from datetime import UTC, date, datetime, timedelta
+
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -5,8 +7,10 @@ from django.views.decorators.http import require_POST
 from accounts.models import User
 
 from .access import role_required
+from . import schedule
 from .forms import HoursForm, ServiceForm
-from .models import Service, WeeklyHours
+from .models import Booking, Service, WeeklyHours
+from .templatetags.shop_tags import booking_date, full_date
 
 barber_only = role_required(User.Role.BARBER)
 client_only = role_required(User.Role.CLIENT)
@@ -66,9 +70,123 @@ def service_remove(request, pk):
 
 @client_only
 def book(request):
-    # Picking a day and a time is US-03. Until then this page shows what is offered
-    # and when the shop is open, and says plainly when nothing is published (US-05).
-    return render(request, 'shop/book.html', {
-        'hours': WeeklyHours.objects.all(),
-        'services': Service.objects.filter(is_active=True),
+    service = _service_from(request.GET.get('service'))
+    return _render_book(request, service, _date_from(request.GET.get('date')))
+
+
+@client_only
+def confirm(request):
+    """GET shows the plate and a Book button. POST inserts, and Postgres decides conflicts."""
+    params = request.POST if request.method == 'POST' else request.GET
+    service, starts_at = _service_from(params.get('service')), _start_from(params.get('start'))
+    if service is None or starts_at is None:
+        return redirect('book')
+    day = schedule.shop_date_of(starts_at)
+
+    if request.method == 'POST':
+        try:
+            booking = schedule.book_appointment(request.user, service, starts_at)
+        except schedule.SlotTaken as taken:
+            if taken.by_closure:
+                notice = (f'{full_date(day)} was just closed by the barber.', 'Nothing was booked for you. Pick another day.')
+            else:
+                notice = (f'{booking_date(starts_at)} was just booked by someone else.',
+                          'It went while you were choosing. Nothing was booked for you. These times are still open.')
+            return _render_book(request, service, day, notice=notice, heading='Pick another time', status=409)
+        except schedule.NotBookable:
+            return _render_book(request, service, day, notice=_gone_notice(starts_at), heading='Pick another time', status=409)
+        return redirect('booked', pk=booking.pk)
+
+    if starts_at not in schedule.open_starts(day, service):
+        return _render_book(request, service, day, notice=_gone_notice(starts_at), heading='Pick another time')
+    return render(request, 'shop/confirm.html', {
+        'service': service, 'starts_at': starts_at,
+        'ends_at': starts_at + timedelta(minutes=service.duration_minutes),
+        'start_param': starts_at.isoformat(),
     })
+
+
+@client_only
+def booked(request, pk):
+    booking = get_object_or_404(Booking.appointments, pk=pk, client=request.user)
+    return render(request, 'shop/booked.html', {'booking': booking})
+
+
+def _gone_notice(starts_at):
+    return (f"{booking_date(starts_at)} can't be booked any more.",
+            'It may have been taken, or the hours changed. Nothing was booked for you. These times are open.')
+
+
+def _render_book(request, service, day, notice=None, heading='Book a time', status=200):
+    services = list(Service.objects.filter(is_active=True))
+    hours = {h.weekday: h for h in WeeklyHours.objects.all()}
+    context = {'heading': heading, 'notice': notice, 'services': services, 'has_hours': bool(hours)}
+    if not hours or not services:
+        return render(request, 'shop/book.html', context, status=status)
+
+    first, last = schedule.bookable_range()
+    closed = _closed_dates(first, last)
+    open_days = [d for d in _dates(first, last) if d.weekday() in hours and d not in closed]
+
+    if service is None or service not in services:
+        service = services[0]
+    if day is None or not first <= day <= last:
+        day = open_days[0] if open_days else first
+
+    week_start = day - timedelta(days=day.weekday())
+    week = [d for d in _dates(max(week_start, first), min(week_start + timedelta(days=6), last)) if d.weekday() in hours]
+
+    if day in closed:
+        state, times = 'closed', []
+    elif day.weekday() not in hours:
+        state, times = 'not_open', []
+    else:
+        times = schedule.open_starts(day, service)
+        state = 'open' if times else 'none_left'
+
+    context.update({
+        'service': service, 'day': day, 'state': state, 'times': times,
+        'days': [{'date': d, 'closed': d in closed, 'current': d == day} for d in week],
+        'week_first': week[0] if week else None, 'week_last': week[-1] if week else None,
+        'prev_week': week_start - timedelta(days=7) if week_start > first else None,
+        'next_week': week_start + timedelta(days=7) if week_start + timedelta(days=7) <= last else None,
+        'next_open_day': next((d for d in open_days if d > day), None),
+        'last_day': last,
+    })
+    return render(request, 'shop/book.html', context, status=status)
+
+
+def _closed_dates(first, last):
+    span_start = schedule.local_day_span(first, schedule.shop_tz())[0]
+    span_end = schedule.local_day_span(last, schedule.shop_tz())[1]
+    closures = Booking.objects.filter(
+        kind=Booking.Kind.CLOSURE, status=Booking.Status.ACTIVE, starts_at__lt=span_end, ends_at__gt=span_start,
+    ).values_list('starts_at', flat=True)
+    return {schedule.shop_date_of(start) for start in closures}
+
+
+def _dates(first, last):
+    return [first + timedelta(days=n) for n in range((last - first).days + 1)]
+
+
+def _service_from(value):
+    if not value or not value.isdigit():
+        return None
+    return Service.objects.filter(pk=int(value), is_active=True).first()
+
+
+def _date_from(value):
+    try:
+        return date.fromisoformat(value) if value else None
+    except ValueError:
+        return None
+
+
+def _start_from(value):
+    try:
+        start = datetime.fromisoformat(value) if value else None
+    except ValueError:
+        return None
+    if start is None or start.tzinfo is None:
+        return None
+    return start.astimezone(UTC)

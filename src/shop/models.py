@@ -1,5 +1,8 @@
+from django.conf import settings
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import DateTimeRangeField, RangeBoundary, RangeOperators
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import F, Func, Q
 
 
 class WeeklyHours(models.Model):
@@ -56,3 +59,81 @@ class Service(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class TsTzRange(Func):
+    function = 'TSTZRANGE'
+    output_field = DateTimeRangeField()
+
+
+class AppointmentManager(models.Manager):
+    """Booking rows that are appointments, not closures (ADR 0004). Use this, not `objects`,
+    anywhere the code means "a client's booking"."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(kind=Booking.Kind.APPOINTMENT)
+
+
+class Booking(models.Model):
+    """Reserved time: a client's appointment, or the barber closing a whole day.
+
+    Both kinds live in one table so one exclusion constraint covers them (ADR 0002, 0004):
+    no two active rows may overlap, so an appointment can't land on a closed day and two
+    clients can't hold the same time.
+    """
+
+    class Kind(models.TextChoices):
+        APPOINTMENT = 'appointment', 'Appointment'
+        CLOSURE = 'closure', 'Closure'
+
+    class Status(models.TextChoices):
+        ACTIVE = 'active', 'Active'
+        CANCELLED = 'cancelled', 'Cancelled'
+
+    class CancelledBy(models.TextChoices):
+        BARBER = 'barber', 'Barber'
+        CLIENT = 'client', 'Client'
+
+    kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.APPOINTMENT)
+    client = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='bookings')
+    service = models.ForeignKey(Service, null=True, blank=True, on_delete=models.PROTECT, related_name='bookings')
+    # UTC instants. ends_at is stored, not computed, so editing a service later
+    # doesn't change bookings already made (architecture §3).
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.CharField(max_length=10, choices=CancelledBy.choices, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = models.Manager()
+    appointments = AppointmentManager()
+
+    class Meta:
+        ordering = ['starts_at']
+        indexes = [models.Index(fields=['client', 'starts_at'])]
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_at__gt=F('starts_at')), name='booking_ends_after_starts'),
+            models.CheckConstraint(
+                condition=(
+                    Q(kind='appointment', client__isnull=False, service__isnull=False)
+                    | Q(kind='closure', client__isnull=True, service__isnull=True)
+                ),
+                name='booking_kind_matches_fields',
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(status='active', cancelled_at__isnull=True, cancelled_by='')
+                    | (Q(status='cancelled', cancelled_at__isnull=False) & ~Q(cancelled_by=''))
+                ),
+                name='booking_cancellation_recorded',
+            ),
+            ExclusionConstraint(
+                name='booking_no_overlap',
+                expressions=[(TsTzRange('starts_at', 'ends_at', RangeBoundary()), RangeOperators.OVERLAPS)],
+                condition=Q(status='active'),
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.kind} {self.starts_at:%Y-%m-%d %H:%M}Z ({self.status})'
