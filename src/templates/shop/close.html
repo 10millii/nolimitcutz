@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}Close days{% endblock %}
+{% block content %}
+<h1>Close days</h1>
+<p class="lede">Everything booked on a closed day is cancelled in one go.</p>
+{# Step 1: pick a day. Choosing one reloads with a preview of what it cancels. #}
+<form method="get">
+<div{% if error %} class="has-error"{% endif %}><label for="date">Day to close</label>
+<input id="date" name="date" type="date" min="{{ today|iso_date }}" value="{{ day|iso_date }}" required>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}</div>
+{% if not day or error %}<div class="btns"><button class="btn quiet" type="submit">Show what this cancels</button></div>{% endif %}
+</form>
+
+{% if day and not error %}
+{# Step 2: one submit closes the day and cancels everything on it (success measure 2). #}
+<form method="post">
+{% csrf_token %}
+<input type="hidden" name="date" value="{{ day|iso_date }}">
+{% if to_cancel %}
+<h2>This cancels {{ to_cancel|length }} booking{{ to_cancel|length|pluralize }}</h2>
+<ul class="bookings">
+{% for b in to_cancel %}
+<li class="booking"><span class="t">{{ b.starts_at|clock }}</span><span class="who">{{ b.client.first_name|default:b.client.email }}</span><span class="meta">{{ b.service.name }}, {{ b.starts_at|full_date }}</span></li>
+{% endfor %}
+</ul>
+{% else %}
+<h2>Nothing is booked on {{ day|full_date }}</h2>
+<p class="small">Closing it stops anyone from booking it.</p>
+{% endif %}
+{% if day == today %}<p class="small">Appointments earlier today that are already over stay as they were.</p>{% endif %}
+<p class="small" style="margin-top:1rem">Clients see this on their appointments page. The app doesn't text or email anyone.</p>
+<div class="btns"><button class="btn danger full" type="submit">Close {{ day|weekday }}{% if to_cancel %} and cancel {{ to_cancel|length }} booking{{ to_cancel|length|pluralize }}{% endif %}</button></div>
+</form>
+{% endif %}
+{% endblock %}

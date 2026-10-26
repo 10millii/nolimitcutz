@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}{{ day|weekday }} is closed{% endblock %}
+{% block content %}
+<h1>{{ day|weekday }} is closed</h1>
+<div class="plate{% if cancelled %} is-cancelled{% endif %}"><span class="wd">{{ day|weekday }}</span><span class="date">{{ day|month_day_year }}</span><span class="time">Closed all day</span>{% if cancelled %}<span class="status">{{ cancelled }} booking{{ cancelled|pluralize }} cancelled</span>{% endif %}</div>
+{% if cancelled %}
+<p>Clients see this on their appointments page. The app doesn't text or email anyone, so message them if you need to be sure they know.</p>
+{% elif cancelled == 0 %}
+<p>Nothing was booked that day, so nothing was cancelled. Clients can't book it now.</p>
+{% else %}
+<p>Clients can't book it. Anything that was booked shows as cancelled on their appointments page. The app doesn't text or email anyone.</p>
+{% endif %}
+<div class="btns"><a class="btn quiet" href="{% url 'close' %}">Close another day</a></div>
+{% endblock %}

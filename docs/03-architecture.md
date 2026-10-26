@@ -115,6 +115,8 @@ Then commit → "Thursday is closed. 3 appointments cancelled. The app doesn't t
 
 **The race from this side.** If a client's booking is inserted after step 1 runs, step 2's insert conflicts with it. Postgres waits for the client's transaction, then raises `23P01` if it committed. The service retries the whole transaction once, which picks up and cancels the new booking. If the retry also fails, the barber sees "a booking just arrived, try again". If the day is already closed, the conflict is with the existing closure, and the barber sees "Thursday is already closed".
 
+**Closing today.** The closure starts at the moment of closing, not at midnight, and only appointments that haven't ended yet are cancelled. Appointments earlier today already happened, and marking them cancelled would make the record false. A midnight closure would also collide with those still-active rows under the exclusion constraint. **[CONFIRM with the barber]** Added Oct 26.
+
 US-02 then needs nothing new. The client's appointments page reads their appointments, and a cancelled one renders with its weekday struck through and `cancelled_at` shown.
 
 ## 7 · Open decisions

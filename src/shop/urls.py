@@ -4,6 +4,8 @@ from . import views
 
 urlpatterns = [
     path('barber/hours/', views.hours, name='hours'),
+    path('barber/close/', views.close, name='close'),
+    path('barber/close/<str:day>/closed/', views.closed, name='closed'),
     path('barber/services/', views.services, name='services'),
     path('barber/services/add/', views.service_add, name='service_add'),
     path('barber/services/<int:pk>/edit/', views.service_edit, name='service_edit'),

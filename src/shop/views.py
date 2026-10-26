@@ -70,6 +70,45 @@ def service_remove(request, pk):
     return redirect('services')
 
 
+@barber_only
+def close(request):
+    """US-01. GET picks a day and previews what closing it cancels; POST closes it."""
+    params = request.POST if request.method == 'POST' else request.GET
+    day = _date_from(params.get('date'))
+    context = {'day': day, 'today': schedule.shop_today()}
+    if params.get('date') and day is None:
+        context['error'] = 'Pick a day from the calendar.'
+    elif day and day < context['today']:
+        context['error'] = f'{full_date(day)} has already passed. Pick today or a later day.'
+    elif day and schedule.is_closed(day):
+        context['error'] = f'{full_date(day)} is already closed.'
+    elif day and request.method == 'POST':
+        try:
+            cancelled = schedule.close_day(day)
+        except schedule.DayInPast:
+            context['error'] = f'{full_date(day)} has already passed. Pick today or a later day.'
+        except schedule.AlreadyClosed:
+            context['error'] = f'{full_date(day)} is already closed.'
+        except schedule.CloseRaced:
+            context['error'] = f'Bookings kept arriving for {full_date(day)} while closing it. Nothing was closed. Try again.'
+        else:
+            request.session['closed_day'] = {'date': day.isoformat(), 'cancelled': len(cancelled)}
+            return redirect('closed', day=day.isoformat())
+    if day and 'error' not in context:
+        context['to_cancel'] = list(schedule.appointments_to_cancel(day))
+    return render(request, 'shop/close.html', context, status=400 if 'error' in context and request.method == 'POST' else 200)
+
+
+@barber_only
+def closed(request, day):
+    day = _date_from(day)
+    if day is None or not schedule.is_closed(day):
+        return redirect('close')
+    result = request.session.pop('closed_day', None)
+    cancelled = result['cancelled'] if result and result['date'] == day.isoformat() else None
+    return render(request, 'shop/closed.html', {'day': day, 'cancelled': cancelled})
+
+
 @client_only
 def book(request):
     service = _service_from(request.GET.get('service'))

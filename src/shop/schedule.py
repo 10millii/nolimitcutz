@@ -136,3 +136,61 @@ def book_appointment(client, service: Service, starts_at: datetime, now: datetim
 
 def _sqlstate(error):
     return getattr(error.__cause__, 'sqlstate', None)
+
+
+class DayInPast(Exception):
+    """PRD §8.4: a day that has already passed can't be closed."""
+
+
+class AlreadyClosed(Exception):
+    pass
+
+
+class CloseRaced(Exception):
+    """Bookings kept arriving while the day was being closed. Nothing was closed."""
+
+
+def appointments_to_cancel(day: date, now: datetime | None = None):
+    """Active appointments that closing this day would cancel. Ones already over are left alone."""
+    now = now or timezone.now()
+    span_start, span_end = local_day_span(day, shop_tz())
+    return Booking.appointments.filter(
+        status=Booking.Status.ACTIVE, starts_at__lt=span_end, ends_at__gt=max(span_start, now),
+    ).select_related('client', 'service')
+
+
+def close_day(day: date, now: datetime | None = None) -> list[Booking]:
+    """Close a shop-local day and cancel what is booked on it, all or nothing (PRD §8.3).
+
+    One transaction: cancel the day's active appointments, then insert a closure row
+    covering the rest of the day. The exclusion constraint then refuses any appointment
+    on it (ADR 0004). If a client's booking lands between the two statements, the closure
+    insert conflicts with it; the whole transaction retries once and cancels it too.
+
+    Closing today starts the closure now, not at midnight: appointments that already
+    happened today stay as they were.
+    """
+    now = now or timezone.now()
+    if day < shop_today(now):
+        raise DayInPast
+    if is_closed(day):
+        raise AlreadyClosed
+    span_start, span_end = local_day_span(day, shop_tz())
+    closure_start = max(span_start, now)
+
+    for attempt in range(2):
+        try:
+            with transaction.atomic():
+                cancelled = list(appointments_to_cancel(day, now).select_for_update(of=('self',)))
+                Booking.objects.filter(pk__in=[b.pk for b in cancelled]).update(
+                    status=Booking.Status.CANCELLED, cancelled_at=now, cancelled_by=Booking.CancelledBy.BARBER,
+                )
+                Booking.objects.create(kind=Booking.Kind.CLOSURE, starts_at=closure_start, ends_at=span_end)
+                return cancelled
+        except (IntegrityError, OperationalError) as error:
+            if _sqlstate(error) not in (EXCLUSION_VIOLATION, DEADLOCK):
+                raise
+            if is_closed(day):
+                raise AlreadyClosed from error
+            if attempt == 1:
+                raise CloseRaced from error

@@ -16,6 +16,7 @@
 {% if user.is_authenticated %}
 <nav aria-label="Main"><ul>
 {% if user.is_barber %}
+<li><a href="{% url 'close' %}"{% if request.resolver_match.url_name == 'close' or request.resolver_match.url_name == 'closed' %} aria-current="page"{% endif %}>Close days</a></li>
 <li><a href="{% url 'hours' %}"{% if request.resolver_match.url_name == 'hours' %} aria-current="page"{% endif %}>Hours</a></li>
 <li><a href="{% url 'services' %}"{% if request.resolver_match.url_name|slice:':7' == 'service' %} aria-current="page"{% endif %}>Services</a></li>
 {% else %}
