@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 
 from django import template
 
-from shop.schedule import shop_tz
+from shop.schedule import shop_date_of, shop_today, shop_tz
 
 register = template.Library()
 
@@ -78,3 +78,20 @@ def add_minutes(value, minutes):
 def shop_date(value):
     """The shop-local calendar date of a UTC instant."""
     return _local(value).date() if isinstance(value, datetime) else value
+
+
+@register.filter
+def days_away(value):
+    """today, tomorrow, in 9 days: whole calendar days in shop time (PRD §8.6)."""
+    if value is None:
+        return ''
+    days = (shop_date_of(value) - shop_today()).days
+    if days == 0:
+        return 'today'
+    if days == 1:
+        return 'tomorrow'
+    if days > 1:
+        return f'in {days} days'
+    if days == -1:
+        return 'yesterday'
+    return f'{-days} days ago'

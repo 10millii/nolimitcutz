@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load shop_tags %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<h1>My appointments</h1>
+{% if upcoming %}
+<h2>Upcoming</h2>
+<ul class="plates">
+{% for booking in upcoming %}
+<li><div class="plate sm"><span class="wd">{{ booking.starts_at|weekday }}</span><span class="date">{{ booking.starts_at|month_day_year }}</span><span class="time">{{ booking.starts_at|clock }} to {{ booking.ends_at|clock }}, {{ booking.service.name|lower }}</span><span class="away">{{ booking.starts_at|days_away }}</span></div></li>
+{% endfor %}
+</ul>
+{% else %}
+<div class="empty"><p>You haven't booked anything yet. Your appointments will show here, with any cancellations.</p>
+<a class="btn" href="{% url 'book' %}">Book a time</a></div>
+{% endif %}
+{% endblock %}

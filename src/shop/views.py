@@ -1,6 +1,8 @@
 from datetime import UTC, date, datetime, timedelta
 
 from django.contrib import messages
+from django.db import DatabaseError
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -104,6 +106,20 @@ def confirm(request):
         'ends_at': starts_at + timedelta(minutes=service.duration_minutes),
         'start_param': starts_at.isoformat(),
     })
+
+
+@client_only
+def appointments(request):
+    # Error state: if the list can't load, say that this page can't confirm whether
+    # anything was cancelled. Silence here is the exact failure the product exists to stop.
+    try:
+        upcoming = list(
+            Booking.appointments.filter(client=request.user, status=Booking.Status.ACTIVE, ends_at__gt=timezone.now())
+            .select_related('service')
+        )
+    except DatabaseError:
+        return render(request, 'shop/appointments_error.html', status=503)
+    return render(request, 'shop/appointments.html', {'upcoming': upcoming})
 
 
 @client_only

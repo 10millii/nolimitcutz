@@ -63,7 +63,7 @@ def test_client_books_a_slot(as_client, client_user, shop):
     start = eastern(14).isoformat()
 
     confirm = unescape(as_client.get('/book/confirm/', {'service': shop['cut'].pk, 'start': start}).content.decode())
-    assert 'Book Thursday at 2:00pm' in confirm
+    assert 'Book 2:00pm on Thursday, October 22, 2026' in confirm
 
     response = as_client.post('/book/confirm/', {'service': shop['cut'].pk, 'start': start})
 

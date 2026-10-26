@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<h1>My appointments</h1>
+<div class="notice alarm" role="alert"><strong>Your appointments didn't load.</strong>
+<p>Reload the page to try again. Until it loads, this page can't show whether anything was cancelled.</p></div>
+<a class="btn quiet" href="{% url 'appointments' %}">Reload</a>
+{% endblock %}
