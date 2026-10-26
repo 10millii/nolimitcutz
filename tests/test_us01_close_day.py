@@ -87,7 +87,6 @@ def test_one_submit_cancels_three_and_each_client_sees_it(as_barber, shop, froze
     assert '3 bookings cancelled' in unescape(response.content.decode())
     assert Booking.appointments.filter(status=Booking.Status.ACTIVE).count() == 0
     for b in bookings:
-        # Not on the client's upcoming list any more. US-02 adds the "Cancelled" section.
         assert b.client.bookings.get().status == Booking.Status.CANCELLED
 
 

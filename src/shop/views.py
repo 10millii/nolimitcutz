@@ -17,6 +17,8 @@ from .templatetags.shop_tags import booking_date, full_date
 barber_only = role_required(User.Role.BARBER)
 client_only = role_required(User.Role.CLIENT)
 
+CANCELLED_SHOWN_FOR = timedelta(days=30)
+
 
 @barber_only
 def hours(request):
@@ -151,14 +153,21 @@ def confirm(request):
 def appointments(request):
     # Error state: if the list can't load, say that this page can't confirm whether
     # anything was cancelled. Silence here is the exact failure the product exists to stop.
+    now = timezone.now()
     try:
-        upcoming = list(
-            Booking.appointments.filter(client=request.user, status=Booking.Status.ACTIVE, ends_at__gt=timezone.now())
-            .select_related('service')
-        )
+        mine = Booking.appointments.filter(client=request.user).select_related('service')
+        upcoming = list(mine.filter(status=Booking.Status.ACTIVE, ends_at__gt=now))
+        # US-02: cancellations stay visible, with when and by whom, for a month after the
+        # appointment's time. A cancelled booking never appears in the upcoming list.
+        cancelled = list(mine.filter(status=Booking.Status.CANCELLED, ends_at__gt=now - CANCELLED_SHOWN_FOR))
     except DatabaseError:
         return render(request, 'shop/appointments_error.html', status=503)
-    return render(request, 'shop/appointments.html', {'upcoming': upcoming})
+    return render(request, 'shop/appointments.html', {
+        'upcoming': upcoming,
+        'cancelled': cancelled,
+        # The ones the client must not turn up for: still ahead, and closed by the barber.
+        'closed_on_you': [b for b in cancelled if b.ends_at > now and b.cancelled_by == Booking.CancelledBy.BARBER],
+    })
 
 
 @client_only

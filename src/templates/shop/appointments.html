@@ -3,15 +3,32 @@
 {% block title %}My appointments{% endblock %}
 {% block content %}
 <h1>My appointments</h1>
-{% if upcoming %}
+{% for b in closed_on_you %}
+<div class="notice alarm" role="alert"><strong>The barber closed {{ b.starts_at|full_date }}.</strong>
+<p>Your {{ b.service.name|lower }} at {{ b.starts_at|booking_date }} is cancelled. You don't need to do anything, and the time won't be held for you.</p>
+<p><a class="textlink" href="{% url 'book' %}?service={{ b.service.pk }}">Book another time</a></p></div>
+{% endfor %}
+{% if not upcoming and not cancelled %}
+<div class="empty"><p>You haven't booked anything yet. Your appointments will show here, with any cancellations.</p>
+<a class="btn" href="{% url 'book' %}">Book a time</a></div>
+{% else %}
 <h2>Upcoming</h2>
+{% if upcoming %}
 <ul class="plates">
 {% for booking in upcoming %}
 <li><div class="plate sm"><span class="wd">{{ booking.starts_at|weekday }}</span><span class="date">{{ booking.starts_at|month_day_year }}</span><span class="time">{{ booking.starts_at|clock }} to {{ booking.ends_at|clock }}, {{ booking.service.name|lower }}</span><span class="away">{{ booking.starts_at|days_away }}</span></div></li>
 {% endfor %}
 </ul>
 {% else %}
-<div class="empty"><p>You haven't booked anything yet. Your appointments will show here, with any cancellations.</p>
-<a class="btn" href="{% url 'book' %}">Book a time</a></div>
+<div class="empty"><p>Nothing coming up.</p><a class="btn" href="{% url 'book' %}">Book a time</a></div>
+{% endif %}
+{% if cancelled %}
+<h2>Cancelled</h2>
+<ul class="plates">
+{% for booking in cancelled %}
+<li><div class="plate sm is-cancelled"><span class="wd">{{ booking.starts_at|weekday }}</span><span class="date">{{ booking.starts_at|month_day_year }}</span><span class="time">{{ booking.starts_at|clock }} to {{ booking.ends_at|clock }}, {{ booking.service.name|lower }}</span><span class="status">Cancelled by {% if booking.cancelled_by == 'barber' %}the barber{% else %}you{% endif %} on {{ booking.cancelled_at|full_date }}</span></div></li>
+{% endfor %}
+</ul>
+{% endif %}
 {% endif %}
 {% endblock %}
