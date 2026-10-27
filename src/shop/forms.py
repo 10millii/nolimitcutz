@@ -68,7 +68,7 @@ class ServiceForm(forms.ModelForm):
         fields = ['name', 'duration_minutes', 'price']
         labels = {'duration_minutes': 'Length', 'price': 'Price'}
         widgets = {
-            'duration_minutes': forms.NumberInput(attrs={'min': 5, 'max': 480, 'step': 5}),
+            'duration_minutes': forms.NumberInput(attrs={'min': 15, 'max': 480, 'step': 15}),
             'price': forms.NumberInput(attrs={'min': 0, 'step': '0.01'}),
         }
         error_messages = {
@@ -79,8 +79,11 @@ class ServiceForm(forms.ModelForm):
 
     def clean_duration_minutes(self):
         minutes = self.cleaned_data['duration_minutes']
-        if not 5 <= minutes <= 480:
-            raise forms.ValidationError('A service is between 5 minutes and 8 hours long.')
+        if not 15 <= minutes <= 480:
+            raise forms.ValidationError('A service is between 15 minutes and 8 hours long.')
+        # Matches the 15 minute slot step (PRD §8.13) so a service always ends on the grid. D08, Oct 26.
+        if minutes % 15:
+            raise forms.ValidationError('Use 15 minute steps, like 30, 45 or 60.')
         return minutes
 
     def clean_price(self):

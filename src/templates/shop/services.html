@@ -14,7 +14,16 @@
 </ul>
 <div class="btns"><a class="btn" href="{% url 'service_add' %}">Add a service</a></div>
 {% else %}
-<div class="empty"><p>No services yet. Clients can't book until you add at least one.</p>
+<div class="empty"><p>{% if removed %}No services clients can pick right now.{% else %}No services yet.{% endif %} Clients can't book until you add at least one.</p>
 <a class="btn" href="{% url 'service_add' %}">Add a service</a></div>
+{% endif %}
+{% if removed %}
+<h2>Removed</h2>
+<p class="small">Clients can't pick these. Bookings already made with them still stand.</p>
+<ul class="rows">
+{% for service in removed %}
+<li><span class="grow"><span class="name">{{ service.name }}</span><br><span class="meta">{{ service.duration_minutes }} min, {{ service.price|money }}</span></span></li>
+{% endfor %}
+</ul>
 {% endif %}
 {% endblock %}

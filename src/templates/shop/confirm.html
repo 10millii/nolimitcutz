@@ -12,6 +12,7 @@
 {% csrf_token %}
 <input type="hidden" name="service" value="{{ service.pk }}">
 <input type="hidden" name="start" value="{{ start_param }}">
+<input type="hidden" name="minutes" value="{{ service.duration_minutes }}">
 <button class="btn full" type="submit">Book {{ starts_at|booking_date }}</button>
 </form>
 <p style="margin-top:1rem"><a class="textlink" href="{% url 'book' %}?service={{ service.pk }}&date={{ starts_at|shop_date|iso_date }}">Pick a different time</a></p>

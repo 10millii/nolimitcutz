@@ -37,6 +37,7 @@ def hours(request):
 def services(request):
     return render(request, 'shop/services.html', {
         'services': Service.objects.filter(is_active=True),
+        'removed': Service.objects.filter(is_active=False),
     })
 
 
@@ -122,11 +123,22 @@ def confirm(request):
     """GET shows the plate and a Book button. POST inserts, and Postgres decides conflicts."""
     params = request.POST if request.method == 'POST' else request.GET
     service, starts_at = _service_from(params.get('service')), _start_from(params.get('start'))
+    if request.method == 'POST' and service is None and starts_at is not None and params.get('service'):
+        # The barber removed the service while the client was on this page. D08, Oct 26.
+        notice = ('That service isn\'t offered any more.', 'The barber just removed it. Nothing was booked for you.')
+        return _render_book(request, None, schedule.shop_date_of(starts_at), notice=notice, heading='Pick another service', status=409)
     if service is None or starts_at is None:
         return redirect('book')
     day = schedule.shop_date_of(starts_at)
 
     if request.method == 'POST':
+        # The barber changed the length while the client was on this page: don't book a
+        # length they never saw. Old pages without the field are let through. D08, Oct 26.
+        seen = params.get('minutes')
+        if seen and seen != str(service.duration_minutes):
+            notice = (f'A {service.name.lower()} is now {service.duration_minutes} minutes, not {seen}.',
+                      'The barber just changed it. Nothing was booked for you. These times fit the new length.')
+            return _render_book(request, service, day, notice=notice, heading='Pick another time', status=409)
         try:
             booking = schedule.book_appointment(request.user, service, starts_at)
         except schedule.SlotTaken as taken:

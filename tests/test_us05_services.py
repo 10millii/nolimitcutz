@@ -29,10 +29,10 @@ def test_service_without_a_length_is_refused(as_barber):
 def test_barber_edits_a_service(as_barber):
     service = Service.objects.create(name='Cut', duration_minutes=30, price=30)
 
-    as_barber.post(f'/barber/services/{service.pk}/edit/', {'name': 'Cut', 'duration_minutes': 40, 'price': '35'})
+    as_barber.post(f'/barber/services/{service.pk}/edit/', {'name': 'Cut', 'duration_minutes': 45, 'price': '35'})
 
     service.refresh_from_db()
-    assert (service.duration_minutes, service.price) == (40, Decimal('35'))
+    assert (service.duration_minutes, service.price) == (45, Decimal('35'))
 
 
 def test_removing_a_service_turns_it_off_rather_than_deleting(as_barber):
@@ -42,7 +42,9 @@ def test_removing_a_service_turns_it_off_rather_than_deleting(as_barber):
 
     service.refresh_from_db()
     assert service.is_active is False
-    assert 'No services yet.' in as_barber.get('/barber/services/').content.decode()
+    page = as_barber.get('/barber/services/').content.decode()
+    assert 'No services clients can pick right now.' in page
+    assert '<h2>Removed</h2>' in page
 
 
 def test_remove_needs_a_post(as_barber):
