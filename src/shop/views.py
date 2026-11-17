@@ -121,37 +121,12 @@ def book(request):
 @client_only
 def confirm(request):
     """GET shows the plate and a Book button. POST inserts, and Postgres decides conflicts."""
-    params = request.POST if request.method == 'POST' else request.GET
-    service, starts_at = _service_from(params.get('service')), _start_from(params.get('start'))
-    if request.method == 'POST' and service is None and starts_at is not None and params.get('service'):
-        # The barber removed the service while the client was on this page. D08, Oct 26.
-        notice = ('That service isn\'t offered any more.', 'The barber just removed it. Nothing was booked for you.')
-        return _render_book(request, None, schedule.shop_date_of(starts_at), notice=notice, heading='Pick another service', status=409)
+    if request.method == 'POST':
+        return _confirm_post(request)
+    service, starts_at = _service_from(request.GET.get('service')), _start_from(request.GET.get('start'))
     if service is None or starts_at is None:
         return redirect('book')
     day = schedule.shop_date_of(starts_at)
-
-    if request.method == 'POST':
-        # The barber changed the length while the client was on this page: don't book a
-        # length they never saw. Old pages without the field are let through. D08, Oct 26.
-        seen = params.get('minutes')
-        if seen and seen != str(service.duration_minutes):
-            notice = (f'A {service.name.lower()} is now {service.duration_minutes} minutes, not {seen}.',
-                      'The barber just changed it. Nothing was booked for you. These times fit the new length.')
-            return _render_book(request, service, day, notice=notice, heading='Pick another time', status=409)
-        try:
-            booking = schedule.book_appointment(request.user, service, starts_at)
-        except schedule.SlotTaken as taken:
-            if taken.by_closure:
-                notice = (f'{full_date(day)} was just closed by the barber.', 'Nothing was booked for you. Pick another day.')
-            else:
-                notice = (f'{booking_date(starts_at)} was just booked by someone else.',
-                          'It went while you were choosing. Nothing was booked for you. These times are still open.')
-            return _render_book(request, service, day, notice=notice, heading='Pick another time', status=409)
-        except schedule.NotBookable:
-            return _render_book(request, service, day, notice=_gone_notice(starts_at), heading='Pick another time', status=409)
-        return redirect('booked', pk=booking.pk)
-
     if starts_at not in schedule.open_starts(day, service):
         return _render_book(request, service, day, notice=_gone_notice(starts_at), heading='Pick another time')
     return render(request, 'shop/confirm.html', {
@@ -159,6 +134,31 @@ def confirm(request):
         'ends_at': starts_at + timedelta(minutes=service.duration_minutes),
         'start_param': starts_at.isoformat(),
     })
+
+
+def _confirm_post(request):
+    """Book, or refuse with a notice saying why and a refreshed list of times."""
+    service, starts_at = _service_from(request.POST.get('service')), _start_from(request.POST.get('start'))
+    if service is None and starts_at is not None and request.POST.get('service'):
+        # The barber removed the service while the client was on this page. D08, Oct 26.
+        return _render_book(request, None, schedule.shop_date_of(starts_at), notice=_removed_notice(), heading='Pick another service', status=409)
+    if service is None or starts_at is None:
+        return redirect('book')
+    day = schedule.shop_date_of(starts_at)
+
+    # The barber changed the length while the client was on this page: don't book a
+    # length they never saw. Old pages without the field are let through. D08, Oct 26.
+    seen = request.POST.get('minutes')
+    if seen and seen != str(service.duration_minutes):
+        return _render_book(request, service, day, notice=_length_changed_notice(service, seen), heading='Pick another time', status=409)
+    try:
+        booking = schedule.book_appointment(request.user, service, starts_at)
+    except schedule.SlotTaken as taken:
+        notice = _closed_notice(day) if taken.by_closure else _taken_notice(starts_at)
+        return _render_book(request, service, day, notice=notice, heading='Pick another time', status=409)
+    except schedule.NotBookable:
+        return _render_book(request, service, day, notice=_gone_notice(starts_at), heading='Pick another time', status=409)
+    return redirect('booked', pk=booking.pk)
 
 
 @client_only
@@ -191,6 +191,24 @@ def booked(request, pk):
 def _gone_notice(starts_at):
     return (f"{booking_date(starts_at)} can't be booked any more.",
             'It may have been taken, or the hours changed. Nothing was booked for you. These times are open.')
+
+
+def _removed_notice():
+    return ('That service isn\'t offered any more.', 'The barber just removed it. Nothing was booked for you.')
+
+
+def _length_changed_notice(service, seen):
+    return (f'A {service.name.lower()} is now {service.duration_minutes} minutes, not {seen}.',
+            'The barber just changed it. Nothing was booked for you. These times fit the new length.')
+
+
+def _taken_notice(starts_at):
+    return (f'{booking_date(starts_at)} was just booked by someone else.',
+            'It went while you were choosing. Nothing was booked for you. These times are still open.')
+
+
+def _closed_notice(day):
+    return (f'{full_date(day)} was just closed by the barber.', 'Nothing was booked for you. Pick another day.')
 
 
 def _render_book(request, service, day, notice=None, heading='Book a time', status=200):
