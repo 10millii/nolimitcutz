@@ -4,7 +4,7 @@ A booking site for a single independent barber. The barber publishes working hou
 
 Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent.
 
-**Live URL.** Not deployed yet. Target: Dec 11, 2026.
+**Live URL.** Not deployed yet. Target: Dec 11, 2026. For now it runs locally; see "How to run it" below.
 
 ## Who it is for
 
@@ -18,7 +18,7 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 | CP-M1 | `docs/01-concept-brief.md` | Sep 9 | Submitted |
 | CP-M2 | `docs/02-prd.md` | Sep 27 | Draft v1 committed Oct 1 |
 | CP-M3 | `docs/03-architecture.md`, `docs/design/architecture-map.md`, `docs/decisions/0003` | Oct 11 | Draft v1 committed Oct 20 |
-| CP-M4 | Working app plus tests | Nov 22 | Not started |
+| CP-M4 | `src/`, `tests/`, `docs/test-plan.md` | Nov 29 | MVP slice working, 138 tests passing |
 | CP plus DD | Final, live URL, demo | Dec 11 | Not started |
 
 ## Where things are
@@ -29,20 +29,31 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 | `docs/research/` | Interview notes, said and did kept apart from my reading of it |
 | `docs/decisions/` | One file per call that could have gone the other way |
 | `CLAUDE.md` | Standing context and scope rules for the agent |
-| `src/`, `tests/` | The application. Empty until Week 9 |
+| `src/` | The Django application: `accounts` (sign in, roles) and `shop` (hours, services, slots, booking, closing a day) |
+| `tests/` | The pytest suite, against real Postgres |
+| `docs/test-plan.md` | Each MVP acceptance criterion beside its test, and what isn't covered |
 
 ## How to run it
 
 Needs Python 3.13 and PostgreSQL 17 (`brew install python@3.13 postgresql@17`, then `brew services start postgresql@17`). Tests run against real Postgres, never SQLite, because the double-booking guard is a Postgres constraint.
 
 ```
+git clone https://github.com/10millii/nolimitcutz && cd nolimitcutz
 createdb nolimitcutz
 python3.13 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+cp .env.example .env          # optional locally; every variable has a default
+set -a; source .env; set +a   # nothing loads .env for you
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py create_barber --email you@example.com --name "Your name"
 .venv/bin/pytest
 .venv/bin/python manage.py runserver
 ```
+
+Then open http://127.0.0.1:8000/. Sign in as the barber, set hours on **Hours** and add a service on **Services**. Clients sign up from the same front page and book under **Book**. Until the barber has set hours, the booking page says "No times are published yet". That's the empty state, not a fault.
+
+**Environment.** `.env.example` names every variable the app reads, with what each is for. None is needed to run locally. `BARBER_PASSWORD` skips the password prompt in `create_barber`. `CALENDARIFIC_KEY` is only for `manage.py holidays` (D09), which the booking app never calls.
+
+If tests fail with "connection refused" after a restart, Postgres may have left a stale lock file: check `pg_isready`, then `brew services restart postgresql@17`.
 
 Database settings come from the standard `PG*` environment variables and default to a local database named `nolimitcutz`. On Heroku they come from `DATABASE_URL` instead (ADR 0006).
