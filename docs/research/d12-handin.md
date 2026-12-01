@@ -45,4 +45,19 @@ Not covered by the README, and left alone: Windows. The README now says it's wri
 
 ## Part 3 · Proof from a fresh clone
 
-_To do after the fixes are pushed: clone into `fresh-test`, follow only the fixed README, record the result, delete `fresh-test`._
+Fixes pushed as `d16c469`. Then a fresh clone into `~/fresh-test`, in a clean shell (`env -i`), following only the fixed README. Each step's exit code:
+
+| Step | Result |
+| --- | --- |
+| `git clone … fresh-test` | OK at `d16c469` (signed in as a collaborator) |
+| `createdb` | OK. Run twice on purpose: the second time it says "already exists", exits 1, and the README now says to carry on |
+| venv, `pip install` | OK |
+| `cp .env.example .env`, source it | OK |
+| `migrate` | OK |
+| `create_barber` | OK, "Barber account created" |
+| `pytest` | **`138 passed`**, no warnings |
+| `runserver`, open http://127.0.0.1:8000/ | 200, the sign-in form. Barber sign-in goes to **Hours** |
+
+It runs from a fresh clone using only the README. `fresh-test` and the throwaway databases were deleted afterwards.
+
+**Still on me before Dec 11:** add the instructor as a GitHub collaborator. Nothing in the README can fix a private repo.
