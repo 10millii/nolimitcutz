@@ -2,3 +2,6 @@
 DJANGO_SETTINGS_MODULE = "config.settings"
 pythonpath = ["src"]
 testpaths = ["tests"]
+# WhiteNoise warns once per test client that staticfiles/ doesn't exist. That folder is
+# made by collectstatic on deploy only, so locally the warning is expected noise.
+filterwarnings = ["ignore:No directory at:UserWarning"]

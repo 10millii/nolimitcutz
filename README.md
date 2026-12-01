@@ -35,22 +35,24 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 
 ## How to run it
 
-Needs Python 3.13 and PostgreSQL 17 (`brew install python@3.13 postgresql@17`, then `brew services start postgresql@17`). Tests run against real Postgres, never SQLite, because the double-booking guard is a Postgres constraint.
+**Access first.** The repository is private. If `git clone` says "Repository not found" or asks for a username, you haven't been added yet: ask for a collaborator invite, accept it from your GitHub email, and sign in to GitHub on your machine (`gh auth login`, or a personal access token as the password).
+
+Written for macOS with [Homebrew](https://brew.sh). Needs Python 3.13 and PostgreSQL 17 (`brew install python@3.13 postgresql@17`, then `brew services start postgresql@17`). Tests run against real Postgres, never SQLite, because the double-booking guard is a Postgres constraint. On Linux, install the same versions from your package manager and make sure your user can run `createdb`.
 
 ```
 git clone https://github.com/10millii/nolimitcutz && cd nolimitcutz
-createdb nolimitcutz
+createdb nolimitcutz           # "already exists" is fine: carry on
 python3.13 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cp .env.example .env          # optional locally; every variable has a default
 set -a; source .env; set +a   # nothing loads .env for you
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py create_barber --email you@example.com --name "Your name"
-.venv/bin/pytest
+.venv/bin/python manage.py create_barber --email you@example.com --name "Your name"   # asks for a password
+.venv/bin/pytest              # expect "138 passed"
 .venv/bin/python manage.py runserver
 ```
 
-Then open http://127.0.0.1:8000/. Sign in as the barber, set hours on **Hours** and add a service on **Services**. Clients sign up from the same front page and book under **Book**. Until the barber has set hours, the booking page says "No times are published yet". That's the empty state, not a fault.
+Then open http://127.0.0.1:8000/. The front page is the sign-in form. Sign in with the email and password you gave `create_barber`, set hours on **Hours** and add a service on **Services**. Clients sign up from the same front page and book under **Book**. Until the barber has set hours, the booking page says "No times are published yet". That's the empty state, not a fault.
 
 **Environment.** `.env.example` names every variable the app reads, with what each is for. None is needed to run locally. `BARBER_PASSWORD` skips the password prompt in `create_barber`. `CALENDARIFIC_KEY` is only for `manage.py holidays` (D09), which the booking app never calls.
 
