@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a service | NOLIMITCUTZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+<a class="wordmark" href="schedule.html">NOLIMITCUTZ</a>
+<nav aria-label="Main"><ul><li><a href="schedule.html">Schedule</a></li><li><a href="block.html">Close days</a></li><li><a href="hours.html">Hours</a></li><li><a href="services.html" aria-current="page">Services</a></li></ul></nav>
+</header>
+<main>
+<h1>Add a service</h1>
+
+<form action="services.html" method="get">
+<label for="sname">Name</label><input id="sname" type="text" value="">
+<div><label for="smin">Length</label>
+<div class="inline"><input id="smin" type="number" min="5" step="5"> <span>minutes</span></div></div>
+<label for="sprice">Price</label>
+<div class="inline"><span>$</span><input id="sprice" type="number" min="0" value=""></div>
+<p class="hint">Shown to clients. Paid in the chair.</p>
+<div class="btns"><button class="btn" type="submit">Add service</button><a class="textlink" href="services.html">Back to services</a></div>
+</form>
+<aside class="proto" aria-label="Prototype note">
+<p>Prototype screen: Services, add form. Stories: US-05. <a href="index.html">All screens</a></p>
+</aside>
+</main>
+</body>
+</html>

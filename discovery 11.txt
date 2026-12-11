@@ -1,0 +1,1245 @@
+
+❯ lets start discovery 11
+
+  Searched for 1 pattern, listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ I can't start D11 yet because its brief isn't in the repo. Each earlier one
+  (D06, D08, D09) began from the assignment text, which got copied into the
+  hand-in doc. D11's text isn't anywhere in docs/, and I'd rather not guess what
+  it asks.
+
+  Please paste the D11 brief: the title, the question, and any parts or
+  deliverables. Once I have it, I'll set up docs/research/d11-handin.md like
+  d09-handin.md (docs/research/d09-handin.md) and we can start on the first
+  part.
+
+  There's also no D10 file. d08-crud.md:66 (docs/research/d08-crud.md#L66) has a
+  section called "Moments I wanted login (for D10)", but no D10 hand-in or log
+  was ever written. If you did D10 somewhere else or it was skipped, that's
+  fine. If D11 builds on it, we may need to sort that out first.
+
+❯ D11 — How Would You Know You Didn't Break It?¶
+
+  ASSIGNED THU NOV 12 · DUE MON NOV 16, 10PM · 8 PTS · DEBRIEFED TUE NOV 17
+
+  About 90 minutes, mostly in 💻 Claude Code. Your app works now: data, an
+  outside call, login. The next change you make might quietly break any of it.
+  This Discovery asks how you would find out, before you make that change
+  rather than after.
+
+  The question¶
+
+  Pick one feature. Write tests for it from its acceptance criteria, then clean
+  up some messy code underneath it with those tests running. What did the
+  tests protect, and what got through?
+
+  1 · Pick the feature (5 min)¶
+
+  One story from your backlog that's built and working, ideally the one you've
+  changed most. Open docs/backlog.md and copy its acceptance criteria into your
+  Log.
+
+  2 · Write the tests first (35 min)¶
+
+  Ask 💻 Claude Code to write tests for this feature from the acceptance
+  criteria, not from the code:
+
+  Here are the acceptance criteria for story [ID] from docs/backlog.md. Write
+  one test for each criterion, in this project's test setup. Don't change any
+  app code. Run them and show me the output.
+
+  If your project has no test setup yet, it will offer to add one. Let it, but
+  ask what it's installing and why, and write that down.
+
+  Then read every test it wrote, yourself (Move 3). For each one, answer in
+  your Log:
+
+  Which acceptance criterion does it check?
+  Would it still pass if the feature were broken? Try it: break the feature on
+  purpose (comment out a line, change a number), run the tests, and see. Then
+  undo the break with git restore (Move 6)
+  A test that still passes when the feature is broken is one of the most useful
+  things you can find this week. Keep it in your Log.
+
+  Commit the tests before going on, with a message you dictate.
+
+  3 · Clean something up, with the tests running (35 min)¶
+
+  Now find one place in the code around this feature that bothers you: the same
+  thing written twice, a function that does too much, a name that lies,
+  something nobody would understand in a month. You decide what counts. Ask 🧠
+  Claude to argue with your choice if you're unsure.
+
+  Then ask 💻 Claude Code to change it without changing what the app does, in
+  small steps, running the tests after each one. Ask for evidence: "show me the
+  test output after each step."
+
+  Record as you go:
+
+  Step    What changed    Tests after
+  …       …       …
+  4 · Look for what got through (15 min)¶
+
+  Run the app and use the feature yourself. Then answer:
+
+  Did anything break that the tests didn't catch?
+  Is there anything you changed that no test could have caught, and why not?
+  If you had time for one more test, which would you write?
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ User answered Claude's questions:
+  ⎿  · Which story do you want for D11? Each of the 5 MVP stories already has a
+     test file from when it was built (e.g. tests/test_us03_booking.py). D11
+     asks for fresh tests written from the acceptance criteria, not the code, so
+     I'd put them in a new file and leave the old ones alone. → US-03 book a
+     fitting time (Recommended)
+
+  Searched for 2 patterns, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Postgres isn't running, so the database tests can't connect. Starting it:
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The stale lock file came from a crash or unclean restart, and PID 1011 now
+  belongs to another app, so I'm removing the file and restarting Postgres.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Baseline is 135 passing tests; I'm now writing the US-03 tests from the
+  acceptance criteria, having only reviewed the interface (URLs, form fields,
+  booking links) and not yet the slot or confirm logic. · summary
+
+⏺ Write(tests/test_d11_us03_criteria.py)
+  ⎿  Wrote 130 lines to tests/test_d11_us03_criteria.py
+       1 """D11: US-03 tests written from the acceptance criteria in docs
+         /backlog.md, not from the code.
+       2
+       3 One test per criterion. Each test also checks that a neighbourin
+         g time IS offered,
+       4 so a page that offers nothing at all can't pass by accident.
+       5
+       6 Clock: frozen at Tuesday Oct 20 2026, 8:00am Eastern (conftest.F
+         ROZEN_NOW).
+       7 The day under test is Thursday Oct 22 2026.
+     … +123 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 3 pass. Now the "would it still pass if the feature were broken?" check.
+  To choose where to break things, I'm reading the code for the first time:
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ Test 3's refusal was being masked: when the 2:00pm slot was taken first,
+  book_appointment refused with the generic message before the database
+  constraint ever ran. I'll break five things on purpose to confirm that,
+  running the new tests and full suite after each, then restore. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Every break is reverted and src/ is clean. Break B3 (the race-loss message)
+  and B5 (the skipped validity re-check) both pass my new tests, so the new D11
+  tests miss them, though the older suite catches B5; I'll write that up for
+  your log next. · summary
+
+⏺ Write(docs/research/d11-handin.md)
+  ⎿  Wrote 73 lines to docs/research/d11-handin.md
+      1 # D11 · Hand-in pack
+      2
+      3 Raw material for the Discovery Log. Not part of the log itself.
+      4
+      5 ## Part 1 · The feature
+      6
+      7 **US-03, See and book a time that actually fits.** It's the story
+         that has changed most. It was built in `1f18f60`, then the confi
+        rm page was reworked by US-04 (dates), US-01 (closed days) and D0
+        8 (length changed, service removed). It sits on `views.py`, the f
+     … +67 lines (~4 KB) (ctrl+o to expand)
+
+⏺ Steps 1 and 2 are done except the commit.
+
+  What's ready
+  - New tests: tests/test_d11_us03_criteria.py has one test per US-03 acceptance
+    criterion. All 3 pass, and so does the full suite (138). Nothing was
+    installed and no app code was changed.
+  - Hand-in pack: docs/research/d11-handin.md has the criteria, the test output,
+    the break table and the finding below. Parts 3 and 4 are still blank.
+
+  The test that passes when the feature is broken: criterion 3. It's supposed to
+  cover two people booking 2:00pm at the same moment, but the test books Kay's
+  slot before Dre presses Book. So Dre is refused by the ordinary "is this time
+  still open?" check and never reaches the database constraint. When I changed
+  the message for losing a real race to "Something went wrong." (B3), my 3 tests
+  passed and so did the other 135. Nothing in the project checks what a client
+  is told when they lose a race.
+
+  Postgres was down when we started. It had left a stale lock file
+  (postmaster.pid) pointing at a process ID that now belongs to the Weather app.
+  I deleted the lock file and restarted Postgres. If tests fail to connect
+  after a restart in future, that's the likely cause.
+
+  Before the commit
+  1. Read the three tests yourself. The assignment's Move 3 says you check each
+     one against its criterion, and the "Reading each test" table in the pack is
+     a draft for you to correct.
+  2. Dictate the commit message. I'll commit only the test file, unless you want
+     the hand-in pack in the same commit.
+
+  After that, Part 3 is the cleanup. The most obvious target is the confirm view
+  in views.py:122-161 (src/shop/views.py#L122-L161). It handles the GET page
+  and four ways to refuse a booking in one function, and each refusal builds its
+  own message tuple inline. Pick your own if something else bothers you more.
+
+❯ <ide_selection>The user selected the lines 1 to 131 from
+  /Users/10milli/nolimitcutz/tests/test_d11_us03_criteria.py:
+  """D11: US-03 tests written from the acceptance criteria in docs/backlog.md,
+  not from the code.
+
+  One test per criterion. Each test also checks that a neighbouring time IS
+  offered,
+  so a page that offers nothing at all can't pass by accident.
+
+  Clock: frozen at Tuesday Oct 20 2026, 8:00am Eastern (conftest.FROZEN_NOW).
+  The day under test is Thursday Oct 22 2026.
+  """
+  from datetime import date, datetime, time, timedelta
+  from urllib.parse import parse_qs, urlparse
+  from zoneinfo import ZoneInfo
+
+  import re
+
+  import pytest
+
+  from accounts.models import User
+  from shop.models import Booking, Service, WeeklyHours
+
+  SHOP_TZ = ZoneInfo('America/New_York')
+  THURSDAY = date(2026, 10, 22)
+
+
+  def at(hour, minute=0):
+      """Thursday Oct 22 at a shop wall-clock time, as an aware datetime."""
+      return datetime.combine(THURSDAY, time(hour, minute), tzinfo=SHOP_TZ)
+
+
+  def offered_starts(html):
+      """Every start time the booking page offers, read from the links a client
+  would tap."""
+      starts = set()
+      for href in re.findall(r'href="([^"]*/book/confirm/[^"]*)"', html):
+          query = parse_qs(urlparse(href.replace('&amp;', '&')).query)
+          starts.add(datetime.fromisoformat(query['start'][0]))
+      return starts
+
+
+  def slot_link(html, when):
+      """The confirm link for one offered time, exactly as the page wrote
+  it."""
+      for href in re.findall(r'href="([^"]*/book/confirm/[^"]*)"', html):
+          href = href.replace('&amp;', '&')
+          if datetime.fromisoformat(parse_qs(urlparse(href).query)['start'][0])
+  == when:
+              return href
+      raise AssertionError(f'{when} is not offered')
+
+
+  def booking_page(browser, service):
+      response = browser.get('/book/', {'service': service.pk, 'date':
+  THURSDAY.isoformat()})
+      assert response.status_code == 200
+      return response.content.decode()
+
+
+  @pytest.fixture
+  def thursday_10_to_6(db):
+      return WeeklyHours.objects.create(
+          weekday=WeeklyHours.Weekday.THURSDAY, opens_at=time(10),
+  closes_at=time(18),
+      )
+
+
+  @pytest.fixture
+  def other_client(db):
+      return User.objects.create_user(
+          username='kay@example.com', email='kay@example.com',
+  password='another-long-password',
+          first_name='Kay', role=User.Role.CLIENT,
+      )
+
+
+  def hold(client, service, start):
+      return Booking.objects.create(
+          client=client, service=service, starts_at=start,
+          ends_at=start + timedelta(minutes=service.duration_minutes),
+      )
+
+
+  # Criterion 1: Given the barber works until 6pm and a fade takes 45 minutes,
+  # when a client picks a fade, then 5:30pm is not offered and 5:00pm is.
+  def test_a_fade_that_would_run_past_closing_is_not_offered(as_client,
+  frozen_now, thursday_10_to_6):
+      fade = Service.objects.create(name='Fade', duration_minutes=45, price=35)
+
+      starts = offered_starts(booking_page(as_client, fade))
+
+      assert at(17, 30) not in starts
+      assert at(17, 0) in starts
+
+
+  # Criterion 2: Given another client already holds 2:00pm,
+  # when a client views that day, then 2:00pm is not offered.
+  def test_a_time_another_client_holds_is_not_offered(as_client, other_client,
+  frozen_now, thursday_10_to_6):
+      cut = Service.objects.create(name='Cut', duration_minutes=30, price=25)
+      hold(other_client, cut, at(14))
+
+      starts = offered_starts(booking_page(as_client, cut))
+
+      assert at(14) not in starts
+      assert at(13, 30) in starts
+
+
+  # Criterion 3 (negative): Given a client picks a time that was taken while
+  they were
+  # still choosing, when they confirm, then the booking is refused with a
+  message naming
+  # the conflict, and they are returned to a refreshed list of times.
+  def test_confirming_a_time_taken_meanwhile_is_refused_and_shows_fresh_times(
+      as_client, client_user, other_client, frozen_now, thursday_10_to_6,
+  ):
+      cut = Service.objects.create(name='Cut', duration_minutes=30, price=25)
+
+      # Dre opens Thursday, sees 2:00pm, and taps it.
+      link = slot_link(booking_page(as_client, cut), at(14))
+      confirm_page = as_client.get(link)
+      assert confirm_page.status_code == 200
+
+      # While Dre is on the confirm page, Kay books 2:00pm.
+      hold(other_client, cut, at(14))
+
+      # Dre presses Book, sending what the confirm form sends.
+      query = parse_qs(urlparse(link).query)
+      response = as_client.post('/book/confirm/', {
+          'service': cut.pk, 'start': query['start'][0], 'minutes':
+  cut.duration_minutes,
+      }, follow=True)
+
+      # Refused: Dre holds nothing, Kay still holds 2:00pm.
+      assert not Booking.objects.filter(client=client_user).exists()
+      assert Booking.objects.get(starts_at=at(14)).client == other_client
+
+      html = response.content.decode()
+      # A message naming the conflict: it says which time was lost.
+      assert '2:00pm' in html.split('Open times for')[0]
+      # A refreshed list: times are offered again, and 2:00pm is no longer
+  among them.
+      starts = offered_starts(html)
+      assert at(13, 30) in starts
+      assert at(14) not in starts
+
+
+  This may or may not be related to the current task.</ide_selection>
+
+❯ Test    Covers criterion?       What it actually checks
+  test_a_fade_that_would_run_past_closing_is_not_offered  Yes     Checks that a
+  45-min fade at 5:30pm is dropped before the 6:00pm close, while 5:00pm stays
+  offered.
+  test_a_time_another_client_holds_is_not_offered Yes     Checks that once Kay
+  holds 2:00pm, 2:00pm disappears from the offered list while 1:30pm stays.
+  test_confirming_a_time_taken_meanwhile_is_refused_and_shows_fresh_times
+  Partially (false positive on the race)  Books Kay's slot before Dre presses
+  Book. Dre gets turned away by the ordinary "is this time still open?" check
+  and never hits the database constraint.
+
+⏺ Update(docs/research/d11-handin.md)
+  ⎿  Added 5 lines, removed 7 lines
+      29  
+      30  ### Reading each test
+      31  
+      32 -*[Read them yourself and correct this table: Move 3.]*         
+      32 +| Test | Covers criterion? | What it actually checks | Still pa
+         +sses if broken? |                                              
+      33 +|---|---|---|---|                                              
+      34 +| `test_a_fade_that_would_run_past_closing_is_not_offered` | Ye
+         +s (1) | A 45-min fade at 5:30pm is dropped before the 6:00pm cl
+         +ose, while 5:00pm stays offered. | No. B1 broke it. |          
+      35 +| `test_a_time_another_client_holds_is_not_offered` | Yes (2) |
+         + Once Kay holds 2:00pm, 2:00pm disappears from the offered list
+         + while 1:30pm stays. | No. B2 broke it. |                      
+      36 +| `test_confirming_a_time_taken_meanwhile_is_refused_and_shows_
+         +fresh_times` | Partially (3, misses the race) | Books Kay's slo
+         +t before Dre presses Book. Dre gets turned away by the ordinary
+         + "is this time still open?" check and never hits the database c
+         +onstraint. | **Yes, for B3 and B5.** See below. |              
+      37  
+      34 -| Test | Criterion | Still passes if broken? |                 
+      35 -|---|---|---|                                                  
+      36 -| `..._run_past_closing_is_not_offered` | 1 | No. B1 broke it. 
+         -|                                                              
+      37 -| `..._another_client_holds_is_not_offered` | 2 | No. B2 broke 
+         -it. |                                                          
+      38 -| `..._taken_meanwhile_is_refused_...` | 3 | **Yes, for B3 and 
+         -B5.** See below. |                                             
+      39 -                                                               
+      38  ### Breaking it on purpose
+      39  
+      40  Each break was one edit, run, then `git restore src`.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've added your table to the hand-in pack as the "Reading each test" section,
+  with the break results as a fourth column.
+
+  I changed one word. Your table said "false positive on the race", but a false
+  positive is a test that fails when the code is fine. This is the reverse: the
+  test passes when the code is broken, which is a false negative. I wrote
+  "Partially (3, misses the race)" in the pack. If you want the formal term in
+  your log, use "false negative".
+
+  Your reading is right. Test 3 checks a real thing, the refusal and the
+  refreshed list. But the situation it sets up isn't the one criterion 3
+  describes, so the part that only happens in a real race goes unchecked.
+
+  Next is the commit. What message do you want? I'll stage only
+  tests/test_d11_us03_criteria.py, leaving .gitignore, .vscode/, the prototype
+  and the D09/D11 docs out of it. If you want the hand-in pack in the same
+  commit, say so.
+
+❯ The test that passes when the feature is broken is Criterion 3. It's supposed
+  to cover two people booking 2:00pm at the same moment, but the test creates
+  Kay's booking before Dre submits the form. Dre hits the standard availability
+  check and never reaches the database constraint.
+  When I changed the message for losing a real race to "Something went wrong."
+  (B3), my 3 tests passed and so did the other 135. Nothing in the project
+  checks what a client is told when they lose a real race.
+
+⏺ Update(docs/research/d11-handin.md)
+  ⎿  Added 5 lines, removed 1 line
+      47  | B4 | `views.py`: "can't be booked any more" notice stops nami
+          ng the time | 1 failed | 2 failed |
+      48  | B5 | `schedule.py`: `book_appointment` skips its validity re-
+          check before inserting | **3 passed** | 8 failed |
+      49  
+      50 -**The test that passes when the feature is broken: criterion 3.
+         -** The criterion describes a race, but the test doesn't create 
+         -one. Kay's booking is saved *before* Dre presses Book, so `book
+         -_appointment` re-runs the slot function, sees 2:00pm is gone, a
+         -nd refuses with the generic "can't be booked any more" message.
+         - The exclusion constraint never fires, so the "was just booked 
+         -by someone else" message is never shown. B3 breaks that message
+         - and **no test in the whole project notices**. The older concur
+         -rency tests (`test_double_booking.py`) check that exactly one b
+         -ooking wins, not what the loser is told.                       
+      50 +**The test that passes when the feature is broken: criterion 3.
+         +** It's supposed to cover two people booking 2:00pm at the same
+         + moment, but the test creates Kay's booking before Dre submits 
+         +the form. Dre hits the standard availability check and never re
+         +aches the database constraint.                                 
+      51  
+      52 +When I changed the message for losing a real race to "Something
+         + went wrong." (B3), my 3 tests passed and so did the other 135.
+         + Nothing in the project checks what a client is told when they 
+         +lose a real race.                                              
+      53 +                                                               
+      54 +*Detail behind it:* the availability check is `book_appointment
+         +` re-running the slot function before it inserts (`schedule.py:
+         +116`). Losing there gives the generic "can't be booked any more
+         +" message. Only a real race reaches the exclusion constraint an
+         +d the "was just booked by someone else" message. The concurrenc
+         +y tests in `test_double_booking.py` check that exactly one book
+         +ing wins, not what the loser is told.                          
+      55 +                                                               
+      56  ### Commit
+      57  
+      58  | Commit | What |
+
+⏺ I've put your paragraph into the pack word for word, replacing my version.
+  It's accurate against what we ran. Under it I kept a short "detail behind it"
+  note with the file and line references, in case you want them in the log.
+
+  I took this as log text, not the commit message. Nothing has been committed
+  yet. What message do you want for the commit of
+  tests/test_d11_us03_criteria.py?
+
+❯ Add US-03 acceptance criteria tests
+
+  Add tests/test_d11_us03_criteria.py covering closing-time cutoffs,
+  held slots, and conflict refusal on confirmation.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='docs/research/d11-handin.md'; s=open(p).read()…)
+  ⎿  Updated docs/research/d11-handin.md (+1 -1)
+      57  
+      58  | Commit | What |
+      59  |---|---|
+      60 -| | Tests for US-03 from its acceptance criteria |             
+      60 +| `20875d6` | Add US-03 acceptance criteria tests |            
+      61  
+      62  **Commit message:** dictated.
+      63  
+⏺ I committed it as 20875d6 with your message. It only contains
+  tests/test_d11_us03_criteria.py (130 lines), and the hash is now in the commit
+  table of the pack. I haven't pushed it. Tell me if you want it pushed now,
+  like D09, or at the end.
+
+  Part 3 is next: choosing what to clean up. It has to be your choice. Here are
+  three candidates near US-03, with my view on each:
+
+  1. The confirm view does too much (views.py:122-161
+     (src/shop/views.py#L122-L161)). One function shows the GET page and handles
+     four ways a booking can be refused: service removed, length changed, slot
+     taken or day closed, and slot no longer valid. Each refusal builds its own
+     message inline. You could pull the POST side into its own function and keep
+     all the refusal messages together, like _gone_notice already does for one
+     of them. This is my recommendation. Your new tests and the 135 older ones
+     cover most of these paths, and B3 showed the race-loss message is the one
+     gap. A cleanup that moves that message would be exactly the kind of change
+     that slips past the tests, which gives you a real answer for Part 4.
+  2. _service_from / _start_from plus the "service is None and starts_at is not
+     None and params.get('service')" condition (line 126). The condition is hard
+     to read: it means "the client sent a service ID that's no longer active".
+     A well-named helper would say that plainly. It's smaller and safer, but
+     there's less to write about.
+  3. The duplicated date-range filter in schedule.py. active_rows_on and the
+     closure check inside book_appointment both write out the same
+     starts_at__lt=…, ends_at__gt=… overlap filter. Pulling it into one function
+     is easy to justify, but it's small.
+
+  Which one bothers you, or is there something else? If you're unsure, ask 🧠
+  Claude to argue with your pick, as the brief suggests. Once you've chosen,
+  I'll change it in small steps and show you the test output after each one.
+
+❯ I'm picking Option 1 (views.py:122-161).
+  Right now, one function handles the GET page and four separate booking
+  refusals (service removed, length changed, slot taken/day closed, slot no
+  longer valid), with each refusal building its own message tuple inline.
+  Pulling the POST path into its own function and grouping the refusal messages
+  together—like _gone_notice already does—cleans up the biggest mess near
+  US-03.
+
+⏺ I'll do it in four steps and run the full suite (138 tests) after each one:
+
+  1. Move the two D08 messages (service removed, length changed) into named
+     helpers next to _gone_notice.
+  2. Move the race-loss and closed-day messages into helpers too.
+  3. Move the POST path into its own function, _confirm_post.
+  4. Move the removed-service check from line 126 into _confirm_post, since it
+     only applies on POST.
+
+  First I'll read the view and the code around it:
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Step 1: moving the two D08 messages into helpers.
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 1 line, removed 2 lines
+      125      service, starts_at = _service_from(params.get('service')),
+            _start_from(params.get('start'))
+      126      if request.method == 'POST' and service is None and starts
+           _at is not None and params.get('service'):
+      127          # The barber removed the service while the client was 
+           on this page. D08, Oct 26.
+      128 -        notice = ('That service isn\'t offered any more.', 'Th
+          -e barber just removed it. Nothing was booked for you.')       
+      129 -        return _render_book(request, None, schedule.shop_date_
+          -of(starts_at), notice=notice, heading='Pick another service', 
+          -status=409)                                                   
+      128 +        return _render_book(request, None, schedule.shop_date_
+          +of(starts_at), notice=_removed_notice(), heading='Pick another
+          + service', status=409)                                        
+      129      if service is None or starts_at is None:
+      130          return redirect('book')
+      131      day = schedule.shop_date_of(starts_at)
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 1 line, removed 3 lines
+      135          # length they never saw. Old pages without the field a
+           re let through. D08, Oct 26.
+      136          seen = params.get('minutes')
+      137          if seen and seen != str(service.duration_minutes):
+      138 -            notice = (f'A {service.name.lower()} is now {servi
+          -ce.duration_minutes} minutes, not {seen}.',                   
+      139 -                      'The barber just changed it. Nothing was
+          - booked for you. These times fit the new length.')            
+      140 -            return _render_book(request, service, day, notice=
+          -notice, heading='Pick another time', status=409)              
+      138 +            return _render_book(request, service, day, notice=
+          +_length_changed_notice(service, seen), heading='Pick another t
+          +ime', status=409)                                             
+      139          try:
+      140              booking = schedule.book_appointment(request.user, 
+           service, starts_at)
+      141          except schedule.SlotTaken as taken:
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 9 lines
+      190              'It may have been taken, or the hours changed. Not
+           hing was booked for you. These times are open.')
+      191  
+      192  
+      193 +def _removed_notice():                                        
+      194 +    return ('That service isn\'t offered any more.', 'The barb
+          +er just removed it. Nothing was booked for you.')             
+      195 +                                                              
+      196 +                                                              
+      197 +def _length_changed_notice(service, seen):                    
+      198 +    return (f'A {service.name.lower()} is now {service.duratio
+          +n_minutes} minutes, not {seen}.',                             
+      199 +            'The barber just changed it. Nothing was booked fo
+          +r you. These times fit the new length.')                      
+      200 +                                                              
+      201 +                                                              
+      202  def _render_book(request, service, day, notice=None, heading='
+           Book a time', status=200):
+      203      services = list(Service.objects.filter(is_active=True))
+      204      hours = {h.weekday: h for h in WeeklyHours.objects.all()}
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 1: 138 passed. Step 2: moving the race-loss and closed-day messages into
+  helpers.
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 1 line, removed 5 lines
+      139          try:
+      140              booking = schedule.book_appointment(request.user, 
+           service, starts_at)
+      141          except schedule.SlotTaken as taken:
+      142 -            if taken.by_closure:                              
+      143 -                notice = (f'{full_date(day)} was just closed b
+          -y the barber.', 'Nothing was booked for you. Pick another day.
+          -')                                                            
+      144 -            else:                                             
+      145 -                notice = (f'{booking_date(starts_at)} was just
+          - booked by someone else.',                                    
+      146 -                          'It went while you were choosing. No
+          -thing was booked for you. These times are still open.')       
+      142 +            notice = _closed_notice(day) if taken.by_closure e
+          +lse _taken_notice(starts_at)                                  
+      143              return _render_book(request, service, day, notice=
+           notice, heading='Pick another time', status=409)
+      144          except schedule.NotBookable:
+      145              return _render_book(request, service, day, notice=
+           _gone_notice(starts_at), heading='Pick another time', status=4
+           09)
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 9 lines
+      195              'The barber just changed it. Nothing was booked fo
+           r you. These times fit the new length.')
+      196  
+      197  
+      198 +def _taken_notice(starts_at):                                 
+      199 +    return (f'{booking_date(starts_at)} was just booked by som
+          +eone else.',                                                  
+      200 +            'It went while you were choosing. Nothing was book
+          +ed for you. These times are still open.')                     
+      201 +                                                              
+      202 +                                                              
+      203 +def _closed_notice(day):                                      
+      204 +    return (f'{full_date(day)} was just closed by the barber.'
+          +, 'Nothing was booked for you. Pick another day.')            
+      205 +                                                              
+      206 +                                                              
+      207  def _render_book(request, service, day, notice=None, heading='
+           Book a time', status=200):
+      208      services = list(Service.objects.filter(is_active=True))
+      209      hours = {h.weekday: h for h in WeeklyHours.objects.all()}
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 2: 138 passed. Step 3: moving the POST path into _confirm_post.
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 17 lines, removed 13 lines
+      131      day = schedule.shop_date_of(starts_at)
+      132  
+      133      if request.method == 'POST':
+      134 -        # The barber changed the length while the client was o
+          -n this page: don't book a                                     
+      135 -        # length they never saw. Old pages without the field a
+          -re let through. D08, Oct 26.                                  
+      136 -        seen = params.get('minutes')                          
+      137 -        if seen and seen != str(service.duration_minutes):    
+      138 -            return _render_book(request, service, day, notice=
+          -_length_changed_notice(service, seen), heading='Pick another t
+          -ime', status=409)                                             
+      139 -        try:                                                  
+      140 -            booking = schedule.book_appointment(request.user, 
+          -service, starts_at)                                           
+      141 -        except schedule.SlotTaken as taken:                   
+      142 -            notice = _closed_notice(day) if taken.by_closure e
+          -lse _taken_notice(starts_at)                                  
+      143 -            return _render_book(request, service, day, notice=
+          -notice, heading='Pick another time', status=409)              
+      144 -        except schedule.NotBookable:                          
+      145 -            return _render_book(request, service, day, notice=
+          -_gone_notice(starts_at), heading='Pick another time', status=4
+          -09)                                                           
+      146 -        return redirect('booked', pk=booking.pk)              
+      134 +        return _confirm_post(request, service, starts_at, day,
+          + params.get('minutes'))                                       
+      135  
+      136      if starts_at not in schedule.open_starts(day, service):
+      137          return _render_book(request, service, day, notice=_gon
+           e_notice(starts_at), heading='Pick another time')
+     ...
+      142      })
+      143  
+      144  
+      145 +def _confirm_post(request, service, starts_at, day, seen):    
+      146 +    """Book, or refuse with a notice saying why and a refreshe
+          +d list of times."""                                           
+      147 +    # The barber changed the length while the client was on th
+          +is page: don't book a                                         
+      148 +    # length they never saw. Old pages without the field are l
+          +et through. D08, Oct 26.                                      
+      149 +    if seen and seen != str(service.duration_minutes):        
+      150 +        return _render_book(request, service, day, notice=_len
+          +gth_changed_notice(service, seen), heading='Pick another time'
+          +, status=409)                                                 
+      151 +    try:                                                      
+      152 +        booking = schedule.book_appointment(request.user, serv
+          +ice, starts_at)                                               
+      153 +    except schedule.SlotTaken as taken:                       
+      154 +        notice = _closed_notice(day) if taken.by_closure else 
+          +_taken_notice(starts_at)                                      
+      155 +        return _render_book(request, service, day, notice=noti
+          +ce, heading='Pick another time', status=409)                  
+      156 +    except schedule.NotBookable:                              
+      157 +        return _render_book(request, service, day, notice=_gon
+          +e_notice(starts_at), heading='Pick another time', status=409) 
+      158 +    return redirect('booked', pk=booking.pk)                  
+      159 +                                                              
+      160 +                                                              
+      161  @client_only
+      162  def appointments(request):
+      163      # Error state: if the list can't load, say that this page 
+           can't confirm whether
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Step 3 passed with 138 tests. Next I'm moving the POST handling up into
+  confirm so the removed-service check can run before the missing-service
+  redirect. · summary
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 3 lines, removed 9 lines
+      121  @client_only
+      122  def confirm(request):
+      123      """GET shows the plate and a Book button. POST inserts, an
+           d Postgres decides conflicts."""
+      124 -    params = request.POST if request.method == 'POST' else req
+          -uest.GET                                                      
+      125 -    service, starts_at = _service_from(params.get('service')),
+          - _start_from(params.get('start'))                             
+      126 -    if request.method == 'POST' and service is None and starts
+          -_at is not None and params.get('service'):                    
+      127 -        # The barber removed the service while the client was 
+          -on this page. D08, Oct 26.                                    
+      128 -        return _render_book(request, None, schedule.shop_date_
+          -of(starts_at), notice=_removed_notice(), heading='Pick another
+          - service', status=409)                                        
+      124 +    if request.method == 'POST':                              
+      125 +        return _confirm_post(request)                         
+      126 +    service, starts_at = _service_from(request.GET.get('servic
+          +e')), _start_from(request.GET.get('start'))                   
+      127      if service is None or starts_at is None:
+      128          return redirect('book')
+      129      day = schedule.shop_date_of(starts_at)
+      132 -                                                              
+      133 -    if request.method == 'POST':                              
+      134 -        return _confirm_post(request, service, starts_at, day,
+          - params.get('minutes'))                                       
+      135 -                                                              
+      130      if starts_at not in schedule.open_starts(day, service):
+      131          return _render_book(request, service, day, notice=_gon
+           e_notice(starts_at), heading='Pick another time')
+      132      return render(request, 'shop/confirm.html', {
+
+⏺ Update(src/shop/views.py)
+  ⎿  Added 10 lines, removed 1 line
+      136      })
+      137  
+      138  
+      139 -def _confirm_post(request, service, starts_at, day, seen):    
+      139 +def _confirm_post(request):                                   
+      140      """Book, or refuse with a notice saying why and a refreshe
+           d list of times."""
+      141 +    service, starts_at = _service_from(request.POST.get('servi
+          +ce')), _start_from(request.POST.get('start'))                 
+      142 +    if service is None and starts_at is not None and request.P
+          +OST.get('service'):                                           
+      143 +        # The barber removed the service while the client was 
+          +on this page. D08, Oct 26.                                    
+      144 +        return _render_book(request, None, schedule.shop_date_
+          +of(starts_at), notice=_removed_notice(), heading='Pick another
+          + service', status=409)                                        
+      145 +    if service is None or starts_at is None:                  
+      146 +        return redirect('book')                               
+      147 +    day = schedule.shop_date_of(starts_at)                    
+      148 +                                                              
+      149      # The barber changed the length while the client was on th
+           is page: don't book a
+      150      # length they never saw. Old pages without the field are l
+           et through. D08, Oct 26.
+      151 +    seen = request.POST.get('minutes')                        
+      152      if seen and seen != str(service.duration_minutes):
+      153          return _render_book(request, service, day, notice=_len
+           gth_changed_notice(service, seen), heading='Pick another time'
+           , status=409)
+      154      try:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All four steps passed with the suite green throughout, and the .gitignore
+  change in the diff was already there before I started. I'm recording the steps
+  in the pack next. · summary
+
+⏺ Update(docs/research/d11-handin.md)
+  ⎿  Added 9 lines, removed 1 line
+      63  
+      64  ## Part 3 · Cleanup with tests running
+      65  
+      66 -**What bothers me:** *[to choose]*                             
+      66 +**What bothers me:** the `confirm` view (`views.py:122-161`). O
+         +ne function handles the GET page and four separate booking refu
+         +sals (service removed, length changed, slot taken/day closed, s
+         +lot no longer valid), with each refusal building its own messag
+         +e tuple inline. Pulling the POST path into its own function and
+         + grouping the refusal messages together, like `_gone_notice` al
+         +ready does, cleans up the biggest mess near US-03.             
+      67  
+      68 +Full suite (138 tests) after every step:                       
+      69 +                                                               
+      70  | Step | What changed | Tests after |
+      71  |---|---|---|
+      72 +| 1 | "Service removed" and "length changed" messages moved out
+         + of the view into `_removed_notice()` and `_length_changed_noti
+         +ce(service, seen)`, next to `_gone_notice` | 138 passed |      
+      73 +| 2 | "Just booked by someone else" and "day just closed" messa
+         +ges moved into `_taken_notice(starts_at)` and `_closed_notice(d
+         +ay)`. The four-line if/else became one line. | 138 passed |    
+      74 +| 3 | The POST path (length check, book, three refusals) moved 
+         +into its own function, `_confirm_post` | 138 passed |          
+      75 +| 4 | `confirm` hands POST off on its first line. `_confirm_pos
+         +t` now reads its own form fields and owns the "service removed"
+         + check, which only ever applied to POST. `confirm` is GET only.
+         + | 138 passed |                                                
+      76  
+      77 +After: `confirm` is 10 lines and only shows the page. `_confirm
+         +_post` reads top to bottom as the order of refusals. All five r
+         +efusal messages sit together as `_…_notice` helpers.           
+      78 +                                                               
+      79  ## Part 4 · What got through
+      80  
+      81  - Did anything break that the tests didn't catch?
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've finished the confirm-view cleanup in four steps, and all 138 tests passed
+  after each one. The step table is in d11-handin.md
+  (docs/research/d11-handin.md), and the diff is above if you want to read it
+  before Part 4.
+
+  ┌──────┬────────────────────────────────────────────────────────┬─────────┐
+  │ Step │                      What changed                      │ Tests   │
+  │      │                                                        │  after  │
+  ├──────┼────────────────────────────────────────────────────────┼─────────┤
+  │ 1    │ "Service removed" and "length changed" messages moved  │ 138     │
+  │      │ into helper functions                                  │ passed  │
+  ├──────┼────────────────────────────────────────────────────────┼─────────┤
+  │      │ "Just booked by someone else" and "day just closed"    │ 138     │
+  │ 2    │ messages moved into helpers, and the four-line if/else │ passed  │
+  │      │  became one line                                       │         │
+  ├──────┼────────────────────────────────────────────────────────┼─────────┤
+  │ 3    │ The booking (POST) path moved into its own function,   │ 138     │
+  │      │ _confirm_post                                          │ passed  │
+  ├──────┼────────────────────────────────────────────────────────┼─────────┤
+  │      │ _confirm_post now reads its own form fields and        │ 138     │
+  │ 4    │ handles the "service removed" check, so confirm only   │ passed  │
+  │      │ shows the page                                         │         │
+  └──────┴────────────────────────────────────────────────────────┴─────────┘
+
+  Something for your Part 4 answers: step 2 moved the "just booked by someone
+  else" message. That's the message B3 showed no test checks. 138 passing tells
+  you nothing about whether that move kept the text right. If I had dropped the
+  time from it, or swapped it with the closed-day message, everything would
+  still have passed. Checking by eye and the git diff are all that cover it.
+  That's a clear example of a change no test could have caught.
+
+  The cleanup isn't committed. The brief doesn't ask for a commit here, so tell
+  me if you want one and what message to use.
+
+  Part 4 is next: use the feature yourself. Book a time as a client, and try
+  losing a slot with two tabs. Use two different browsers or a private window
+  for the second client, since both tabs in one browser share a login. I can
+  start the dev server for you, or you can run python manage.py runserver
+  yourself.
+
+❯ python manage.py runserver
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The server is running at http://127.0.0.1:8000/. The sign-in page loads with a
+  200.
+
+  To use US-03 the way a client would:
+
+  1. Book normally. Sign in as a client, pick a service and a day, and check
+     that the last time offered still ends by closing time. Book one and check
+     the confirmation page.
+  2. Lose a slot. Open the same day and time as two clients, using a second
+     browser or a private window. In the first one, click through to the confirm
+     page but don't press Book yet. In the second, book that time. Then press
+     Book in the first. You should see "...can't be booked any more", because
+     this is the availability check catching it, like in test 3. "Was just
+     booked by someone else" only shows up in a real race, where both presses
+     land at the same instant, and you won't manage that by hand.
+  3. Optional, the D08 paths. Leave a client on the confirm page while the
+     barber changes that service's length or removes the service, then press
+     Book. You should get "A cut is now 45 minutes, not 30" or "That service
+     isn't offered any more".
+
+  Tell me what you saw, especially anything that looked wrong, and I'll write up
+  Part 4 with you. I'll stop the server when you're done.
+
+[Image #1]
+
+⏺ That's the empty state from US-05's third criterion, and it's working as
+  designed. But your local database has no working hours set, so there's nothing
+  to book. I'll check what's in it:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ This isn't caused by the cleanup. Your local database has 3 services ("D09
+  Fade", "Shape Up" and "D09 Browser", left over from D09) and 1 barber and 1
+  client account, but no working hours and no bookings. The booking page shows
+  "No times are published yet" until there's at least one day of hours.
+
+  To get to the US-03 part:
+
+  1. Sign out, sign in as the barber, go to http://127.0.0.1:8000/barber/hours/,
+     and set a few days, for example Tuesday to Saturday, 10am to 6pm.
+  2. Sign back in as the client and open Book. You should see services, days and
+     times now.
+  3. For the lost-slot test you need a second client account in another browser
+     or a private window. Create one from the sign-in page.
+
+  One small thing for your Part 4 notes: by landing on this page you've checked
+  an empty state by hand, which tests already cover (test_us05_booking_page.py).
+  It isn't part of US-03, but it does count as "used the app and it behaved".
+
+  If you'd rather skip the setup clicks, I can add the hours straight into the
+  database. Doing it through the barber screen is closer to what the brief asks
+  for, though.
+[Image #2]
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both clients agree with the server log: the first booked Tue Nov 17 at
+  10:00am, which is correct for shop time, and the second got a 409 Conflict and
+  a refreshed list of 23 times starting 10:30am. Mon and Tue are the only days
+  with hours, so the day strip is expected. · summary
+
+⏺ Update(docs/research/d11-handin.md)
+  ⎿  Added 14 lines, removed 3 lines
+      78  
+      79  ## Part 4 · What got through
+      80  
+      81 -- Did anything break that the tests didn't catch?              
+      82 -- Anything changed that no test could have caught, and why not?
+      83 -- One more test:                                               
+      81 +**What I did:** ran the app after the cleanup. As the barber, s
+         +et Monday and Tuesday hours, 10:00am to 4:30pm. Two clients, on
+         +e in a private window, both opened Shape Up at 10:00am on Tuesd
+         +ay Nov 17. Client 1 pressed Book, then client 2 pressed Book 2 
+         +seconds later.                                                 
+      82 +                                                               
+      83 +What happened:                                                 
+      84 +- Client 1: "Booked", Tuesday, November 17, 2026, 10:00am to 10
+         +:30am, "tomorrow". Correct in shop time (it was Monday 9:31pm E
+         +astern), even though my laptop clock was on CET, where it was a
+         +lready Tuesday.                                                
+      85 +- Client 2: server log `409 Conflict`. Page "Pick another time"
+         + with "10:00am on Tuesday, November 17, 2026 can't be booked an
+         +y more", then a refreshed list of 23 times starting at 10:30am.
+         + Both 10:00 and 10:15 are gone, since 10:15 would overlap the b
+         +ooking.                                                        
+      86 +- Only one booking in the database.                            
+      87 +                                                               
+      88 +*[Screenshot: the two windows side by side]*                   
+      89 +                                                               
+      90 +**Did anything break that the tests didn't catch?** No. Booking
+         +, refusing and refreshing the list behaved the same after the c
+         +leanup as the tests said they would.                           
+      91 +                                                               
+      92 +**Is there anything I changed that no test could have caught, a
+         +nd why not?** Yes: step 2 moved the "was just booked by someone
+         + else" message into `_taken_notice`. That message only appears 
+         +when two clients press Book at the same instant: both pass the 
+         +availability check and the database constraint refuses the seco
+         +nd insert. No test creates that moment (B3), and I couldn't cre
+         +ate it by hand either. My two presses were 2 seconds apart, so 
+         +client 2 got the "can't be booked any more" message instead. If
+         + the move had dropped the time or swapped in the closed-day tex
+         +t, 138 tests and my own clicking would all have passed. Only re
+         +ading the diff covers it.                                      
+      93 +                                                               
+      94 +**If I had time for one more test, which would I write?** A tes
+         +t for the real race. Let client 2 pass the availability check, 
+         +then save client 1's booking in the gap before client 2's inser
+         +t, so the exclusion constraint is what refuses it. Then check c
+         +lient 2 is told "…was just booked by someone else" and the time
+         + they lost. That's the half of criterion 3 my test only appears
+         + to check.                                                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've drafted Part 4 in d11-handin.md (docs/research/d11-handin.md). Please
+  check it against what you saw and reword it as your own. Short version of the
+  three answers:
+
+  - Did anything break that the tests didn't catch? No. Booking, the 409 refusal
+    and the refreshed list all behaved after the cleanup.
+  - Anything changed that no test could have caught? Yes: moving the "just
+    booked by someone else" message (step 2). Only a real same-instant race
+    shows it. No test creates one, and you couldn't by hand either, since your
+    two presses were 2 seconds apart.
+  - One more test: the real race. The second client passes the availability
+    check, then the other booking is saved before the second client's insert, so
+    the database constraint refuses it. The test checks the second client is
+    told "…was just booked by someone else" and which time they lost.
+
+  Still open:
+  1. The cleanup in views.py (src/shop/views.py) isn't committed. Dictate a
+     message if you want it committed.
+  2. The race test is only described, not written. I can write it if you want it
+     for real. If it fails when B3 is reapplied, it really covers that gap.
+  3. The dev server is still running. Tell me when to stop it.
+  4. Nothing is pushed. Your local commit 20875d6 is still only on this machine.
+
+❯ Part 4 Answers (for d11-handin.md)
+  Did anything break that the tests didn't catch? No. When I tested the live
+  flow in two separate windows (normal + private), the first tab booked 10:00am
+  cleanly, and the second tab got refused with the "10:00am on Tuesday,
+  November 17, 2026 can't be booked any more" banner and a refreshed list of
+  open times. Everything behaved properly after the cleanup.
+  Screenshot 2026-11-17 at 3.31.21 AM.jpg
+  Anything changed that no test could have caught? Yes: moving the "just booked
+  by someone else" message in Step 2. Because my two clicks in the browser
+  were a couple of seconds apart, the second tab hit the standard availability
+  check ("can't be booked any more"), not the database race constraint. No test
+  currently triggers a same-instant race, so if Step 2 had dropped the time or
+  swapped the text, all 138 tests would still pass. Only reading the code and
+  git diff covers that move.
+  Screenshot 2026-11-17 at 3.31.21 AM.jpg
+  One more test to write: A real race test where the second client passes the
+  initial availability check, another booking saves right before the second
+  client's insert, and the database constraint refuses it. The test should
+  assert that the client gets the "…was just booked by someone else" message
+  with the exact time they lost.
+
+⏺ Update(docs/research/d11-handin.md)
+  ⎿  Added 5 lines, removed 3 lines
+      87  
+      88  *[Screenshot: the two windows side by side]*
+      89  
+      90 -**Did anything break that the tests didn't catch?** No. Booking
+         -, refusing and refreshing the list behaved the same after the c
+         -leanup as the tests said they would.                           
+      90 +**Did anything break that the tests didn't catch?** No. When I 
+         +tested the live flow in two separate windows (normal + private)
+         +, the first tab booked 10:00am cleanly, and the second tab got 
+         +refused with the "10:00am on Tuesday, November 17, 2026 can't b
+         +e booked any more" banner and a refreshed list of open times. E
+         +verything behaved properly after the cleanup.                  
+      91  
+      92 -**Is there anything I changed that no test could have caught, a
+         -nd why not?** Yes: step 2 moved the "was just booked by someone
+         - else" message into `_taken_notice`. That message only appears 
+         -when two clients press Book at the same instant: both pass the 
+         -availability check and the database constraint refuses the seco
+         -nd insert. No test creates that moment (B3), and I couldn't cre
+         -ate it by hand either. My two presses were 2 seconds apart, so 
+         -client 2 got the "can't be booked any more" message instead. If
+         - the move had dropped the time or swapped in the closed-day tex
+         -t, 138 tests and my own clicking would all have passed. Only re
+         -ading the diff covers it.                                      
+      92 +*[Screenshot 2026-11-17 at 3.31.21 AM.jpg]*                    
+      93  
+      94 -**If I had time for one more test, which would I write?** A tes
+         -t for the real race. Let client 2 pass the availability check, 
+         -then save client 1's booking in the gap before client 2's inser
+         -t, so the exclusion constraint is what refuses it. Then check c
+         -lient 2 is told "…was just booked by someone else" and the time
+         - they lost. That's the half of criterion 3 my test only appears
+         - to check.                                                     
+      94 +**Anything changed that no test could have caught?** Yes: movin
+         +g the "just booked by someone else" message in Step 2. Because 
+         +my two clicks in the browser were a couple of seconds apart, th
+         +e second tab hit the standard availability check ("can't be boo
+         +ked any more"), not the database race constraint. No test curre
+         +ntly triggers a same-instant race, so if Step 2 had dropped the
+         + time or swapped the text, all 138 tests would still pass. Only
+         + reading the code and git diff covers that move.               
+      95 +                                                               
+      96 +**One more test to write:** A real race test where the second c
+         +lient passes the initial availability check, another booking sa
+         +ves right before the second client's insert, and the database c
+         +onstraint refuses it. The test should assert that the client ge
+         +ts the "…was just booked by someone else" message with the exac
+         +t time they lost.                                              
+
+⏺ Your three answers are now in Part 4 of d11-handin.md
+  (docs/research/d11-handin.md), word for word. Your screenshot is noted once
+  under the first answer. You pasted it under two of them; tell me if you want
+  it under both.
+
+  One correction before you hand this in. "No test currently triggers a
+  same-instant race" isn't quite true. test_double_booking.py
+  (tests/test_double_booking.py) does run two confirmations at the same moment
+  (test_two_simultaneous_confirmations_give_one_booking_and_one_refusal). It
+  only checks that one booking wins and one is refused, not what the losing
+  client is told. A more accurate version:
+
+  ▎ No test checks what the losing client is told in a same-instant race.
+  ▎ test_double_booking.py creates the race but only counts the bookings.
+
+  It doesn't change your conclusion. The B3 result shows the message is
+  unprotected either way.
+
+  Still open: committing the cleanup in views.py (src/shop/views.py), writing
+  the race test if you want it, stopping the dev server, and pushing.
+
+❯ Split POST handling and refusal helpers out of confirm view
+
+  Extracts _confirm_post and refusal message helpers from confirm()
+  in views.py without changing booking or refusal behavior.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(docs/research/d11-handin.md)
+  ⎿  Added 2 lines
+      74  | 3 | The POST path (length check, book, three refusals) moved 
+          into its own function, `_confirm_post` | 138 passed |
+      75  | 4 | `confirm` hands POST off on its first line. `_confirm_pos
+          t` now reads its own form fields and owns the "service removed"
+           check, which only ever applied to POST. `confirm` is GET only.
+           | 138 passed |
+      76  
+      77 +**Commit:** `1547920` Split POST handling and refusal helpers o
+         +ut of confirm view (message dictated).                         
+      78 +                                                               
+      79  After: `confirm` is 10 lines and only shows the page. `_confirm
+          _post` reads top to bottom as the order of refusals. All five r
+          efusal messages sit together as `_…_notice` helpers.
+      80  
+      81  ## Part 4 · What got through
+
+⏺ I committed the confirm-view cleanup as 1547920 with your message. I reran all
+  138 tests first and they passed. The commit contains only views.py
+  (src/shop/views.py), and the hash is now in Part 3 of the hand-in pack.
+
+  You now have two D11 commits, neither pushed yet:
+  - 20875d6 Add US-03 acceptance criteria tests
+  - 1547920 Split POST handling and refusal helpers out of confirm view
+
+  Still open:
+  1. Push. Do you want both commits pushed to GitHub now, like D09?
+  2. The race test. Optional. Your "one more test" answer only needs a
+     description.
+  3. Dev server. It's still running; tell me when to stop it.
+  4. Hand-in pack. d11-handin.md (docs/research/d11-handin.md) isn't committed
+     (D08 and D09's packs were). Want me to include it when we push?
+
+❯ Push: Yes, let's push both commits (20875d6 and 1547920) along with the
+  hand-in pack.
+  The race test: Keep it as described in the hand-in pack—no code needed for
+  the race test itself since the description fully satisfies Part 4.
+  Dev server: You can stop the dev server now.
+  Hand-in pack: Yes, commit docs/research/d11-handin.md with a clean message
+  like docs: complete D11 hand-in pack and commit table and push everything
+  together.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Background command "Start the Django dev server" failed with exit code 144
+
+⏺ D11 is committed and pushed. The dev server is stopped. (It shows as "failed",
+  but that's only how a stopped server reports itself.)
+
+  GitHub main now has three new commits:
+
+  Commit: 20875d6
+  What: Add US-03 acceptance criteria tests
+  Link: https://github.com/10millii/nolimitcutz/commit/20875d6
+  ────────────────────────────────────────
+  Commit: 1547920
+  What: Split POST handling and refusal helpers out of confirm view
+  Link: https://github.com/10millii/nolimitcutz/commit/1547920
+  ────────────────────────────────────────
+  Commit: 14f54c7
+  What: docs: complete D11 hand-in pack and commit table
+  Link: https://github.com/10millii/nolimitcutz/commit/14f54c7
+
+  None of those commits include the files that were already uncommitted before
+  D11: the .gitignore change, .vscode/, docs/design/prototype/ and
+  docs/research/d09-log.md.
+
+  The race test stays as a written description only, as you decided. One thing
+  to fix by hand when you copy Part 4 into the Discovery Log: "no test currently
+  triggers a same-instant race" isn't quite true. test_double_booking.py
+  creates the race but never checks what the losing client is told.
+
+  The README also calls for the conversation link and time spent, and you'll
+  need to fill those in yourself.
+
+❯ finshed here right?
+
+⏺ Yes, with the code. All four parts are done, committed and pushed. A few
+  things remain on your side.
+
+  Deadline: it was about 9:40pm Eastern a few minutes ago. If the 10pm Monday
+  deadline is Syracuse time, you have roughly 20 minutes or less to submit.
+
+  To finish the hand-in:
+  1. Copy the pack into the Discovery Log template. d11-handin.md
+     (docs/research/d11-handin.md) is raw material, like D08 and D09. Fill in
+     the header: your name, the date, the conversation link and roughly how long
+     it took.
+  2. Attach your two-window screenshot where the pack says [Screenshot
+     2026-11-17 at 3.31.21 AM.jpg].
+  3. Optional wording fix in Part 4: "No test currently triggers a same-instant
+     race" isn't quite true. test_double_booking.py creates the race but never
+     checks what the losing client is told.
+
+❯ hod do i get a link to this conversation
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Your earlier hand-ins don't show how you did it: D09's log still has the
+  placeholder "[paste share link…]". And I'm not sure the VS Code extension can
+  make a share link for a Claude Code session at all, so I won't claim a button
+  that may not exist.
+
+  Ways to get something to submit, quickest first:
+
+  1. Export the transcript. Type /export in this chat box. It saves or copies
+     the full conversation as text, which you can upload or paste wherever the
+     course takes the "conversation link".
+  2. Look for a share option in the extension. Check the session's "…" menu at
+     the top of the Claude Code panel. If there's a share or copy-link option,
+     use it.
+  3. Ask the course or SU. If the course needs a real URL and neither option
+     above gives you one, ask the instructor whether an exported transcript is
+     acceptable, or ask aihelp@syr.edu. I can look this up in SU's Claude help
+     pages if you want.
+
+  With the deadline this close, I'd export now (option 1), submit with the
+  transcript attached, and note in the Log that it's a Claude Code export.

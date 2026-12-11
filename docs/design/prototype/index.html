@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype | NOLIMITCUTZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar"><span class="wordmark">NOLIMITCUTZ</span></header>
+<main>
+<h1>Prototype</h1>
+<p class="lede">Every story in docs/backlog.md, as static screens. Nothing works. Each state is its own page, so a reviewer can open any of them directly.</p>
+<p class="small">Client screens assume today is Tuesday, October 6, 2026, and that Sam O. is signed in. Barber hours are Tuesday to Saturday, 10:00am to 6:00pm.</p>
+<div class="map"><h2>Client</h2><div class="screen"><h3>Book</h3><p class="stories">Stories: US-01, US-03, US-04, US-05, US-10</p><ul><li><a href="book.html">times on an open day</a></li><li><a href="book-closed-day.html">day closed by the barber</a></li><li><a href="book-closed-weekly.html">weekly closure</a></li><li><a href="book-no-hours.html">no hours published</a></li><li><a href="book-error.html">times failed to load</a></li></ul></div><div class="screen"><h3>Confirm and confirmed</h3><p class="stories">Stories: US-03, US-04</p><ul><li><a href="confirm.html">review before booking</a></li><li><a href="confirmed.html">booked</a></li><li><a href="confirm-conflict.html">time taken while choosing</a></li></ul></div><div class="screen"><h3>My appointments</h3><p class="stories">Stories: US-02, US-04, US-07, US-08</p><ul><li><a href="appointments.html">upcoming and cancelled, two Thursdays at 3:00pm</a></li><li><a href="appointments-cancelled.html">barber closed the day</a></li><li><a href="appointments-all-cancelled.html">everything cancelled</a></li><li><a href="appointments-empty.html">no bookings</a></li><li><a href="appointments-error.html">failed to load</a></li></ul></div><div class="screen"><h3>Cancel an appointment</h3><p class="stories">Stories: US-07</p><ul><li><a href="cancel.html">confirm</a></li><li><a href="cancel-done.html">cancelled</a></li><li><a href="cancel-refused.html">not your booking</a></li></ul></div><h2>Barber</h2><div class="screen"><h3>Schedule</h3><p class="stories">Stories: US-06, US-07, US-08</p><ul><li><a href="schedule.html">today and coming up</a></li><li><a href="schedule-cancel.html">cancel one appointment</a></li><li><a href="schedule-cancelled.html">one appointment cancelled</a></li><li><a href="schedule-empty.html">nothing booked</a></li><li><a href="schedule-error.html">failed to load</a></li></ul></div><div class="screen"><h3>Close days</h3><p class="stories">Stories: US-01</p><ul><li><a href="block.html">Thursday picked, 3 bookings in it</a></li><li><a href="block-done.html">closed, 3 cancelled</a></li><li><a href="block-nothing.html">closed, nothing to cancel</a></li><li><a href="block-past.html">past day refused (PRD §8.4)</a></li></ul></div><div class="screen"><h3>Closed day detail</h3><p class="stories">Stories: US-06</p><ul><li><a href="cancellation.html">some opened the app</a></li><li><a href="cancellation-none-seen.html">no one has opened the app yet</a></li></ul></div><div class="screen"><h3>Hours</h3><p class="stories">Stories: US-05, US-09, US-10</p><ul><li><a href="hours.html">published</a></li><li><a href="hours-empty.html">no hours yet</a></li><li><a href="hours-buffer-error.html">gap too long</a></li></ul></div><div class="screen"><h3>Services</h3><p class="stories">Stories: US-05</p><ul><li><a href="services.html">list</a></li><li><a href="services-empty.html">none yet</a></li><li><a href="services-add.html">add form</a></li><li><a href="services-add-error.html">missing length</a></li></ul></div><h2>Not tied to a story</h2><div class="screen"><h3>Sign in and create account</h3><p class="stories">No story. Needed for the loop (PRD §3, success measure 1).</p><ul><li><a href="account.html">default</a></li><li><a href="account-error.html">wrong password</a></li></ul></div></div>
+<p class="small" style="margin-top:3rem">Design notes: DIRECTION.md in this folder.</p>
+</main>
+</body>
+</html>

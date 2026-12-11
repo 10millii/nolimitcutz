@@ -4,7 +4,7 @@ A booking site for a single independent barber. The barber publishes working hou
 
 Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent.
 
-**Live URL.** Not deployed yet. Target: Dec 11, 2026. For now it runs locally; see "How to run it" below.
+**Running it.** The app runs locally. Follow "How to run it" below.
 
 ## Who it is for
 
@@ -19,7 +19,8 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 | CP-M2 | `docs/02-prd.md` | Sep 27 | Draft v1 committed Oct 1 |
 | CP-M3 | `docs/03-architecture.md`, `docs/design/architecture-map.md`, `docs/decisions/0003` | Oct 11 | Draft v1 committed Oct 20 |
 | CP-M4 | `src/`, `tests/`, `docs/test-plan.md` | Nov 29 | MVP slice working, 138 tests passing |
-| CP plus DD | Final, live URL, demo | Dec 11 | Not started |
+| CP | Final repository, run locally from this README | Dec 11 | Submitted |
+| DD | Demo and reflection videos | Dec 11 | Submitted |
 
 ## Where things are
 

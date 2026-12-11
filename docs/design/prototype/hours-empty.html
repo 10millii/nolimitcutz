@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hours | NOLIMITCUTZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+<a class="wordmark" href="schedule.html">NOLIMITCUTZ</a>
+<nav aria-label="Main"><ul><li><a href="schedule.html">Schedule</a></li><li><a href="block.html">Close days</a></li><li><a href="hours.html" aria-current="page">Hours</a></li><li><a href="services.html">Services</a></li></ul></nav>
+</header>
+<main>
+<h1>Hours</h1>
+<div class="notice"><strong>You haven't published any hours.</strong><p>Clients can't book until you do. Tick the days you work and set the times.</p></div>
+<form action="hours.html" method="get">
+<h2>Weekly hours</h2>
+<ul class="hours"><li><label><input type="checkbox"> Monday</label><span class="off">Closed</span></li><li><label><input type="checkbox"> Tuesday</label><span class="off">Closed</span></li><li><label><input type="checkbox"> Wednesday</label><span class="off">Closed</span></li><li><label><input type="checkbox"> Thursday</label><span class="off">Closed</span></li><li><label><input type="checkbox"> Friday</label><span class="off">Closed</span></li><li><label><input type="checkbox"> Saturday</label><span class="off">Closed</span></li><li><label><input type="checkbox"> Sunday</label><span class="off">Closed</span></li></ul>
+<h2>Gap after each appointment</h2>
+<div><label for="buffer" class="sr-only">Minutes</label>
+<div class="inline"><input id="buffer" type="number" min="0" value="0"> <span>minutes</span></div>
+<p class="hint">No one can book a start time inside this gap. 0 means back to back.</p></div>
+<div class="btns"><button class="btn" type="submit">Save hours</button></div>
+</form>
+<h2>Closed every week</h2>
+<p class="small">No weekly closures.</p>
+<form action="hours.html" method="get">
+<div class="cols" style="gap:0 1rem">
+<div><label for="wday">Day</label><select id="wday"><option>Wednesday</option></select></div>
+<div><label for="until">Through</label><input id="until" type="date"></div>
+</div>
+<div class="btns"><button class="btn quiet" type="submit">Add weekly closure</button></div>
+</form>
+<aside class="proto" aria-label="Prototype note">
+<p>Prototype screen: Hours, no hours yet. Stories: US-05. <a href="index.html">All screens</a></p>
+</aside>
+</main>
+</body>
+</html>

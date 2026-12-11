@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | NOLIMITCUTZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+<a class="wordmark" href="account.html">NOLIMITCUTZ</a>
+
+</header>
+<main>
+<h1>Sign in</h1>
+<div class="notice alarm" role="alert"><strong>That email and password don't match.</strong><p>Check both and try again.</p></div>
+<form action="book.html" method="get">
+<div class="has-error"><label for="email">Email</label><input id="email" type="email" autocomplete="email" value="sam@example.com"></div>
+<div class="has-error"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+<div class="btns"><button class="btn" type="submit">Sign in</button></div>
+</form>
+<h2>New here? Create an account</h2>
+<p class="lede">You need one to book. It holds your appointments and nothing else.</p>
+<form action="book.html" method="get">
+<label for="name">Name</label><input id="name" type="text" autocomplete="name">
+<label for="email2">Email</label><input id="email2" type="email" autocomplete="email">
+<label for="pw2">Password</label><input id="pw2" type="password" autocomplete="new-password">
+<p class="hint">At least 8 characters.</p>
+<div class="btns"><button class="btn quiet" type="submit">Create account</button></div>
+</form>
+<aside class="proto" aria-label="Prototype note">
+<p>Prototype screen: Sign in and create account, wrong password. Not tied to a story. <a href="index.html">All screens</a></p>
+</aside>
+</main>
+</body>
+</html>
