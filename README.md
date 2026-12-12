@@ -38,8 +38,6 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 
 ## How to run it
 
-**Access first.** The repository is private. If `git clone` says "Repository not found" or asks for a username, you haven't been added yet: ask for a collaborator invite, accept it from your GitHub email, and sign in to GitHub on your machine (`gh auth login`, or a personal access token as the password).
-
 Written for macOS with [Homebrew](https://brew.sh). Needs Python 3.13 and PostgreSQL 17 (`brew install python@3.13 postgresql@17`, then `brew services start postgresql@17`). Tests run against real Postgres, never SQLite, because the double-booking guard is a Postgres constraint. On Linux, install the same versions from your package manager and make sure your user can run `createdb`.
 
 ```
