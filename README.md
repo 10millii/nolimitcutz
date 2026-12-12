@@ -4,7 +4,9 @@ A booking site for a single independent barber. The barber publishes working hou
 
 Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent.
 
-**Running it.** The app runs locally. Follow "How to run it" below.
+**Live site.** https://nolimitcutz-26cf1b2bc1d0.herokuapp.com/ (Heroku, ADR 0006).
+
+**Running it locally.** Follow "How to run it" below.
 
 ## Who it is for
 
