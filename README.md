@@ -22,7 +22,7 @@ Capstone project for IST300, Fall 2026. Solo build, directed through an AI agent
 | CP-M3 | `docs/03-architecture.md`, `docs/design/architecture-map.md`, `docs/decisions/0003` | Oct 11 | Draft v1 committed Oct 20 |
 | CP-M4 | `src/`, `tests/`, `docs/test-plan.md` | Nov 29 | MVP slice working, 138 tests passing |
 | CP | Final repository, run locally from this README | Dec 11 | Submitted |
-| DD | Demo and reflection videos | Dec 11 | Submitted |
+| DD | Demo and reflection videos | Dec 11 | In progress |
 
 ## Where things are
 
